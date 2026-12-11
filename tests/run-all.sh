@@ -76,6 +76,15 @@ run_suite "visualizer.py (Python unit tests)" \
 run_suite "hooks (Python unit tests)" \
     "python3 '${SCRIPT_DIR}/test_hooks.py'"
 
+run_suite "plain_language.py (code detector)" \
+    "python3 '${SCRIPT_DIR}/test_plain_language.py'"
+
+run_suite "check.py (real behavior check)" \
+    "python3 '${SCRIPT_DIR}/test_check.py'"
+
+run_suite "goodboy gates (activation, reply check, check before done)" \
+    "python3 '${SCRIPT_DIR}/test_goodboy_gates.py'"
+
 # ── Final summary ──
 
 TOTAL=$((SUITES_PASS + SUITES_FAIL))

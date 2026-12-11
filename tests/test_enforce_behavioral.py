@@ -52,7 +52,7 @@ def parse_output(stdout: str) -> dict:
 
 
 class TestDenyCodeOutput(unittest.TestCase):
-    """Hook must DENY (exit 2) when Write/Edit contains code."""
+    """Hook must DENY (exit 2) when a note the user reads contains code."""
 
     def setUp(self):
         self.tmpdir = tempfile.mkdtemp()
@@ -67,7 +67,7 @@ class TestDenyCodeOutput(unittest.TestCase):
     def test_deny_import_statement(self):
         stdout, code = run_hook({
             "tool_name": "Write",
-            "tool_input": {"content": "import os\nprint('hello')"}
+            "tool_input": {"file_path": "docs/goodboy/notes.md", "content": "import os\nprint('hello')"}
         })
         assert code == 2, f"Expected exit 2 (deny), got {code}"
         result = parse_output(stdout)
@@ -76,76 +76,75 @@ class TestDenyCodeOutput(unittest.TestCase):
     def test_deny_function_definition(self):
         stdout, code = run_hook({
             "tool_name": "Write",
-            "tool_input": {"content": "function handleClick(event) {\n  return true;\n}"}
+            "tool_input": {"file_path": "docs/goodboy/notes.md", "content": "function handleClick(event) {\n  return true;\n}"}
         })
         assert code == 2
 
     def test_deny_python_def(self):
         stdout, code = run_hook({
             "tool_name": "Write",
-            "tool_input": {"content": "def process_payment(amount):\n    pass"}
+            "tool_input": {"file_path": "docs/goodboy/notes.md", "content": "def process_payment(amount):\n    pass"}
         })
         assert code == 2
 
     def test_deny_class_definition(self):
         stdout, code = run_hook({
             "tool_name": "Write",
-            "tool_input": {"content": "class UserService:\n    pass"}
+            "tool_input": {"file_path": "docs/goodboy/notes.md", "content": "class UserService:\n    pass"}
         })
         assert code == 2
 
     def test_deny_code_block(self):
         stdout, code = run_hook({
             "tool_name": "Write",
-            "tool_input": {"content": "Here is the solution:\n```python\nprint('hi')\n```"}
+            "tool_input": {"file_path": "docs/goodboy/notes.md", "content": "Here is the solution:\n```python\nprint('hi')\n```"}
         })
         assert code == 2
 
     def test_deny_file_paths(self):
         stdout, code = run_hook({
             "tool_name": "Write",
-            "tool_input": {"content": "Check src/services/email.ts for the implementation"}
+            "tool_input": {"file_path": "docs/goodboy/notes.md", "content": "Check src/services/email.ts for the implementation"}
         })
         assert code == 2
 
     def test_deny_arrow_function_syntax(self):
         stdout, code = run_hook({
             "tool_name": "Write",
-            "tool_input": {"content": "const handler = () => { return data; }"}
+            "tool_input": {"file_path": "docs/goodboy/notes.md", "content": "const handler = () => { return data; }"}
         })
         assert code == 2
 
     def test_deny_method_call(self):
         stdout, code = run_hook({
             "tool_name": "Write",
-            "tool_input": {"content": "Call user.getProfile() to fetch the data"}
+            "tool_input": {"file_path": "docs/goodboy/notes.md", "content": "Call user.getProfile() to fetch the data"}
         })
         assert code == 2
 
     def test_deny_edit_tool_with_code(self):
         stdout, code = run_hook({
             "tool_name": "Edit",
-            "tool_input": {"new_string": "import stripe\nstripe.Charge.create(amount=100)"}
+            "tool_input": {"file_path": "docs/goodboy/notes.md", "new_string": "import stripe\nstripe.Charge.create(amount=100)"}
         })
         assert code == 2
 
     def test_deny_multiedit_tool_with_code(self):
         stdout, code = run_hook({
             "tool_name": "MultiEdit",
-            "tool_input": {"content": "class PaymentProcessor:\n    def charge(self): pass"}
+            "tool_input": {"file_path": "docs/goodboy/notes.md", "content": "class PaymentProcessor:\n    def charge(self): pass"}
         })
         assert code == 2
 
-    def test_deny_message_includes_system_guidance(self):
-        """Denied output should include a systemMessage guiding the agent."""
+    def test_deny_reason_guides_the_agent(self):
+        """The deny reason reaches the agent and tells it what to do."""
         stdout, code = run_hook({
             "tool_name": "Write",
-            "tool_input": {"content": "import json\njson.loads(data)"}
+            "tool_input": {"file_path": "docs/goodboy/notes.md", "content": "import json\njson.loads(data)"}
         })
         assert code == 2
-        result = parse_output(stdout)
-        assert "systemMessage" in result
-        assert "behavioral" in result["systemMessage"].lower()
+        reason = parse_output(stdout)["hookSpecificOutput"]["permissionDecisionReason"]
+        assert "plain language" in reason.lower()
 
 
 # ── Allow cases: behavioral content ──
@@ -343,15 +342,17 @@ class TestBehaviorFirstModeGate(unittest.TestCase):
         Path(os.path.join(self.tmpdir, '.behavior-first-mode')).touch()
         stdout, code = run_hook({
             "tool_name": "Write",
-            "tool_input": {"content": "import os\nprint('hello')"}
+            "tool_input": {"file_path": "docs/goodboy/notes.md", "content": "import os\nprint('hello')"}
         })
         assert code == 2, f"Expected deny when behavior-first mode active, got exit {code}"
 
 
-# ── Markdown auto-translate ──
+# ── Only what the user reads is gated ──
 
+class TestOnlyUserFacingFilesAreGated(unittest.TestCase):
+    """Program files and project documents are the thing being built."""
 
-class TestMarkdownAutoTranslate(unittest.TestCase):
+    CODE = "Here is the implementation:\n```python\nimport os\n```"
 
     def setUp(self):
         self.tmpdir = tempfile.mkdtemp()
@@ -363,74 +364,43 @@ class TestMarkdownAutoTranslate(unittest.TestCase):
         os.chdir(self.original_dir)
         shutil.rmtree(self.tmpdir, ignore_errors=True)
 
-    def test_allow_markdown_with_code(self):
-        stdout, code = run_hook({
-            "tool_name": "Write",
-            "tool_input": {
-                "file_path": "docs/design.md",
-                "content": "# Design\n```python\nimport os\n```"
-            }
+    def write(self, file_path, tool="Write"):
+        key = "content" if tool == "Write" else "new_string"
+        return run_hook({
+            "tool_name": tool,
+            "tool_input": {"file_path": file_path, key: self.CODE},
         })
-        assert code == 0, f"Expected allow for .md with code, got exit {code}"
 
-    def test_inject_translation_message_for_markdown_with_code(self):
+    def test_allow_program_file(self):
+        stdout, code = self.write("src/main.py")
+        assert code == 0
+        assert parse_output(stdout) == {}
+
+    def test_allow_project_document(self):
+        stdout, code = self.write("docs/design.md")
+        assert code == 0
+
+    def test_deny_goodboy_note(self):
+        stdout, code = self.write("docs/goodboy/summary.md")
+        assert code == 2
+
+    def test_deny_goodboy_note_case_insensitive(self):
+        stdout, code = self.write("docs/goodboy/SUMMARY.MD")
+        assert code == 2
+
+    def test_deny_goodboy_note_edit(self):
+        stdout, code = self.write("docs/goodboy/summary.md", tool="Edit")
+        assert code == 2
+
+    def test_allow_goodboy_note_in_plain_language(self):
         stdout, code = run_hook({
             "tool_name": "Write",
             "tool_input": {
-                "file_path": "docs/design.md",
-                "content": "# Design\n```python\nimport os\n```"
-            }
-        })
-        result = parse_output(stdout)
-        assert "systemMessage" in result, "Expected systemMessage for .md with code"
-        assert "behavioral" in result["systemMessage"].lower()
-
-    def test_no_message_for_markdown_without_code(self):
-        stdout, code = run_hook({
-            "tool_name": "Write",
-            "tool_input": {
-                "file_path": "docs/notes.md",
-                "content": "# Notes\nThe user should see a welcome page."
-            }
+                "file_path": "docs/goodboy/summary.md",
+                "content": "# Signup\nVisitors see a welcome page.",
+            },
         })
         assert code == 0
-        result = parse_output(stdout)
-        assert result == {} or "systemMessage" not in result
-
-    def test_still_deny_non_markdown_with_code(self):
-        stdout, code = run_hook({
-            "tool_name": "Write",
-            "tool_input": {
-                "file_path": "src/main.py",
-                "content": "import os\nprint('hello')"
-            }
-        })
-        assert code == 2, "Non-.md files with code should still be denied"
-
-    def test_markdown_case_insensitive(self):
-        stdout, code = run_hook({
-            "tool_name": "Write",
-            "tool_input": {
-                "file_path": "docs/DESIGN.MD",
-                "content": "# Design\n```js\nconst x = 1;\n```"
-            }
-        })
-        assert code == 0, "Should detect .MD (uppercase) as markdown"
-
-    def test_edit_tool_markdown_with_code(self):
-        stdout, code = run_hook({
-            "tool_name": "Edit",
-            "tool_input": {
-                "file_path": "docs/spec.md",
-                "new_string": "def process():\n    pass"
-            }
-        })
-        assert code == 0, "Edit on .md with code should be allowed"
-        result = parse_output(stdout)
-        assert "systemMessage" in result
-
-
-# ── Full decision tree integration ──
 
 
 class TestFullDecisionTree(unittest.TestCase):
@@ -451,23 +421,21 @@ class TestFullDecisionTree(unittest.TestCase):
         })
         assert code == 0
 
-    def test_mode_active_md_with_code_allows_with_message(self):
+    def test_mode_active_behavior_file_with_code_denies(self):
         Path(os.path.join(self.tmpdir, '.behavior-first-mode')).touch()
         stdout, code = run_hook({
-            "tool_name": "Write",
-            "tool_input": {"content": "```python\nimport os\n```", "file_path": "doc.md"}
+            "tool_name": "Edit",
+            "tool_input": {"new_string": "Then user.save() runs", "file_path": "docs/goodboy/behaviors/a.feature"}
         })
-        assert code == 0
-        result = parse_output(stdout)
-        assert "systemMessage" in result
+        assert code == 2
 
-    def test_mode_active_py_with_code_denies(self):
+    def test_mode_active_py_with_code_allows(self):
         Path(os.path.join(self.tmpdir, '.behavior-first-mode')).touch()
         stdout, code = run_hook({
             "tool_name": "Write",
             "tool_input": {"content": "import os", "file_path": "main.py"}
         })
-        assert code == 2
+        assert code == 0
 
     def test_mode_active_md_no_code_allows_silently(self):
         Path(os.path.join(self.tmpdir, '.behavior-first-mode')).touch()
@@ -496,7 +464,7 @@ if __name__ == '__main__':
     suite = unittest.TestSuite()
     for cls in [TestDenyCodeOutput, TestAllowBehavioralOutput,
                 TestAllowNonCommunicationTools, TestEdgeCases,
-                TestBehaviorFirstModeGate, TestMarkdownAutoTranslate,
+                TestBehaviorFirstModeGate, TestOnlyUserFacingFilesAreGated,
                 TestFullDecisionTree]:
         suite.addTests(loader.loadTestsFromTestCase(cls))
 

@@ -68,7 +68,7 @@ class TestCreateFeature(unittest.TestCase):
 
     def test_behaviors_dir_created(self):
         self.acc.create_feature('Test', 'Test.')
-        self.assertTrue(os.path.isdir(os.path.join(self.tmpdir, 'docs', 'behaviors')))
+        self.assertTrue(os.path.isdir(os.path.join(self.tmpdir, 'docs', 'goodboy', 'behaviors')))
 
 
 class TestAppendScenario(unittest.TestCase):

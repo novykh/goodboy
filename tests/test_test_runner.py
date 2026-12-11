@@ -117,7 +117,7 @@ class TestTranslateResults(unittest.TestCase):
         self.assertEqual(result['status'], 'failing')
         self.assertIn('2 of 3', result['message'])
 
-    def test_no_scenarios_passing_exit(self):
+    def test_no_scenarios_is_never_passing(self):
         raw = {
             'runner': 'behave',
             'exit_code': 0,
@@ -126,7 +126,8 @@ class TestTranslateResults(unittest.TestCase):
             'scenarios': [],
         }
         result = self.runner._translate_results(raw)
-        self.assertEqual(result['status'], 'passing')
+        self.assertEqual(result['status'], 'untested')
+        self.assertNotIn('✓', result['message'])
 
     def test_no_scenarios_error_exit(self):
         raw = {
@@ -199,7 +200,7 @@ class TestRunnerDetection(unittest.TestCase):
             self.skipTest('A test runner is installed; cannot test no-runner path')
 
         # Create a dummy feature file
-        behaviors_dir = os.path.join(self.tmpdir, 'docs', 'behaviors')
+        behaviors_dir = os.path.join(self.tmpdir, 'docs', 'goodboy', 'behaviors')
         os.makedirs(behaviors_dir, exist_ok=True)
         feature_path = os.path.join(behaviors_dir, 'test.feature')
         with open(feature_path, 'w') as f:

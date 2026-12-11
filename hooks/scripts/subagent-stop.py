@@ -2,44 +2,28 @@
 """
 goodboy SubagentStop hook.
 
-Fires when a subagent completes. In behavior-first mode,
-reminds the parent agent to translate any technical output
-from the subagent into behavioral language.
+While goodboy is on, reminds the agent that a helper's report is for the
+agent only and must be translated before the user sees any of it.
 
 Exit code: always 0
 """
 
-import os
 import sys
-import json
 
-
-def is_behavior_first_mode() -> bool:
-    return os.path.exists('.behavior-first-mode')
+from goodboy_common import add_context, mode_active, project_dir, read_input
 
 
 def main() -> None:
-    try:
-        hook_input = json.loads(sys.stdin.read())
-    except (json.JSONDecodeError, EOFError):
-        print(json.dumps({}))
-        sys.exit(0)
-
-    if not is_behavior_first_mode():
-        print(json.dumps({}))
-        sys.exit(0)
-
-    result = {
-        "systemMessage": (
-            "A subagent just completed. Its output may contain "
-            "technical details. You MUST translate everything to "
-            "behavioral language before presenting to the user. "
-            "No code, no file paths, no jargon."
-        )
-    }
-    print(json.dumps(result))
-    sys.exit(0)
+    hook_input = read_input()
+    if not mode_active(project_dir(hook_input)):
+        return
+    add_context('SubagentStop', (
+        'A helper just finished. Its report is for you only. Pass on what '
+        'matters to the user in plain language: no code, no file names, '
+        'no jargon.'
+    ))
 
 
 if __name__ == '__main__':
     main()
+    sys.exit(0)

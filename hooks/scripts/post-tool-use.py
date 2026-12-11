@@ -2,66 +2,53 @@
 """
 goodboy PostToolUse hook.
 
-Fires after Bash or Write tool calls complete. In behavior-first mode:
-- Bash: reminds agent to translate technical output to behavioral language
-- Write (.feature): confirms behavior was saved, suggests dashboard
-- Write (.feature): triggers dashboard regeneration
+While goodboy is on:
+  - records that the project changed, so the next "done" needs a fresh check
+  - reminds the agent to translate command output
+  - reminds the agent to confirm a saved behavior in plain language
 
 Exit code: always 0 (PostToolUse cannot block)
 """
 
-import os
 import sys
-import json
+import time
 
+from goodboy_common import (
+    add_context, mode_active, project_dir, read_input, write_state,
+)
 
-def is_behavior_first_mode() -> bool:
-    return os.path.exists('.behavior-first-mode')
+CHANGE_TOOLS = ('Write', 'Edit', 'MultiEdit', 'NotebookEdit')
 
 
 def main() -> None:
-    try:
-        hook_input = json.loads(sys.stdin.read())
-    except (json.JSONDecodeError, EOFError):
-        print(json.dumps({}))
-        sys.exit(0)
+    hook_input = read_input()
+    root = project_dir(hook_input)
+    if not mode_active(root):
+        return
 
-    if not is_behavior_first_mode():
-        print(json.dumps({}))
-        sys.exit(0)
+    tool_name = hook_input.get('tool_name')
+    tool_input = hook_input.get('tool_input')
+    tool_input = tool_input if isinstance(tool_input, dict) else {}
 
-    tool_name = hook_input.get('tool_name', '')
-    tool_input = hook_input.get('tool_input', {})
+    if tool_name in CHANGE_TOOLS:
+        write_state(root, 'changed.json', {'at': time.time()})
 
     if tool_name == 'Bash':
-        result = {
-            "systemMessage": (
-                "The command output above may contain technical content. "
-                "You MUST translate it to behavioral language before "
-                "presenting anything to the user. No error codes, no "
-                "stack traces, no file paths. Describe what happened "
-                "in terms the user can understand."
-            )
-        }
-        print(json.dumps(result))
-        sys.exit(0)
-
-    if tool_name in ('Write', 'Edit', 'MultiEdit'):
-        file_path = tool_input.get('file_path', '')
-        if file_path.lower().endswith('.feature'):
-            result = {
-                "systemMessage": (
-                    "Behavior saved successfully. Tell the user their "
-                    "behavior has been captured. Offer to show the "
-                    "dashboard with /goodboy-dashboard."
-                )
-            }
-            print(json.dumps(result))
-            sys.exit(0)
-
-    print(json.dumps({}))
-    sys.exit(0)
+        add_context('PostToolUse', (
+            'The command output above is for you only. Tell the user what '
+            'happened in plain language: no error codes, no stack traces, '
+            'no file names, no commands.'
+        ))
+    elif tool_name in CHANGE_TOOLS:
+        file_path = tool_input.get('file_path')
+        if isinstance(file_path, str) and file_path.lower().endswith('.feature'):
+            add_context('PostToolUse', (
+                'The behavior is saved. Tell the user it has been captured '
+                'and that it has not been checked yet. They can type '
+                '/goodboy:dashboard to see everything on one page.'
+            ))
 
 
 if __name__ == '__main__':
     main()
+    sys.exit(0)

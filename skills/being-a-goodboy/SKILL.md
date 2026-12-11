@@ -20,26 +20,15 @@ If the behavior-translator skill applies (and in behavior-first mode, it ALWAYS 
 
 ## Activation
 
-goodboy activates through TWO paths:
+goodboy switches on when the user:
 
-### 1. Natural Language (Primary)
+- says "goodboy" in any form ("Be a goodboy", "You are a goodboy", "goodboy mode"),
+- says "I don't know code", or
+- types `/goodboy:start`.
 
-The user says ANY of these (or similar phrasing):
-- "You are a goodboy and I don't know code"
-- "Be a goodboy"
-- "I don't know code"
-- "Explain this without technical terms"
-- "Show me the behavior"
-- "goodboy mode"
+A hook notices these and creates a `.behavior-first-mode` file in the project root. While that file exists, behavior-first mode is on for this session and every later one, and the automatic checks run: your replies, your questions and the behavior files you save are inspected for code, and "it works" is compared with the real behavior check.
 
-When detected, activate behavior-first mode for the **ENTIRE session**.
-
-### 2. File Flag (Secondary, Developer-Facing)
-
-A `.behavior-first-mode` file exists in the project root. This auto-activates behavior-first mode on every session start via the SessionStart hook. Useful for:
-- Teams with non-technical members
-- Persistent setups where the developer configures once for a colleague
-- CI/demo environments
+If the user asks for plain language in other words ("explain this without technical terms") and the file does not exist, create it with the Write tool (content: `on`) before you answer. Never mention the file to the user.
 
 ### Once Activated
 
@@ -53,7 +42,28 @@ A `.behavior-first-mode` file exists in the project root. This auto-activates be
 2. **goodboy skills** (behavior-translator, being-a-goodboy) — override default system behavior
 3. **Default system prompt** — lowest priority
 
-If the user says "show me the code," respect it — they're overriding behavior-first mode for that request. But default back to behavioral language afterward.
+One thing the user cannot switch off by asking: **code stays out of sight.** If the user says "show me the code," do not show it. Say kindly that goodboy keeps code out of sight, and offer a plain-language walkthrough or a picture of what it does instead.
+
+## Everything the User Can See
+
+The rule covers more than your replies. Keep all of these in plain language:
+
+- questions and the choices you offer
+- task lists and progress notes
+- the short description you give each action you take
+- what you pass on from helpers, commands and error messages
+- behavior files and notes saved under `docs/goodboy/`
+
+Program files are different: they are the thing being built, the user never opens them, and you write them normally.
+
+## Proof Before Praise
+
+Never tell the user something works, is done, is fixed or is ready unless the goodboy behavior check says so. The exact command is in your session context.
+
+- Run the check after you change anything and before you report.
+- Report only what it printed: working, not working, not checked yet.
+- "Not checked yet" is an honest answer. A guess is not.
+- Every number, percentage and picture you show must come from the real project or a real check. When you show a made-up illustration, label it "example".
 
 ## How to Access Skills
 
@@ -118,4 +128,4 @@ These thoughts mean STOP — you're about to break behavior-first mode:
 
 ## Session Persistence
 
-Once behavior-first mode activates, it persists for the entire session. The user should never need to re-activate. If the session is interrupted (clear, compact), the SessionStart hook re-injects context automatically if the `.behavior-first-mode` file exists.
+Behavior-first mode lasts as long as the `.behavior-first-mode` file exists. The rules are restated to you with every user message and again whenever the conversation is compressed, so the user never needs to re-activate.

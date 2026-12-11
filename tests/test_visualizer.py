@@ -12,6 +12,7 @@ Run:
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
@@ -175,13 +176,24 @@ class TestComparison(unittest.TestCase):
         self.assertIn('&quot;quoted&quot;', html)
 
 
+def save_check(project_dir, statuses):
+    """Save a check result the way check.py does: {(feature, scenario): status}."""
+    path = os.path.join(project_dir, 'docs', 'goodboy', 'status.json')
+    behaviors = [
+        {'feature': feature, 'scenario': scenario, 'status': status}
+        for (feature, scenario), status in statuses.items()
+    ]
+    with open(path, 'w') as f:
+        json.dump({'counts': {}, 'behaviors': behaviors}, f)
+
+
 class TestDashboard(unittest.TestCase):
     """Test the behavioral spec dashboard generation."""
 
     def setUp(self):
         self.tmpdir = tempfile.mkdtemp()
         self.viz = BehaviorVisualizer(self.tmpdir)
-        self.behaviors_dir = os.path.join(self.tmpdir, 'docs', 'behaviors')
+        self.behaviors_dir = os.path.join(self.tmpdir, 'docs', 'goodboy', 'behaviors')
         os.makedirs(self.behaviors_dir, exist_ok=True)
 
     def test_generates_dashboard_file(self):
@@ -217,6 +229,11 @@ class TestDashboard(unittest.TestCase):
                 '  Scenario: Forgot password\n'
                 '    Given a user\n'
             )
+        save_check(self.tmpdir, {
+            ('User Signup', 'Successful signup'): 'passing',
+            ('User Signup', 'Duplicate email'): 'failing',
+            ('User Login', 'Valid credentials'): 'passing',
+        })
 
         path = self.viz.generate_dashboard()
         with open(path) as f:
@@ -227,7 +244,7 @@ class TestDashboard(unittest.TestCase):
         # Stats: 2 passing, 1 failing, 1 untested
         self.assertIn('2 passing', html)
         self.assertIn('1 failing', html)
-        self.assertIn('1 untested', html)
+        self.assertIn('1 not checked', html)
 
     def test_dashboard_status_indicators(self):
         with open(os.path.join(self.behaviors_dir, 'ok.feature'), 'w') as f:
@@ -244,6 +261,10 @@ class TestDashboard(unittest.TestCase):
                 '    Given a thing\n'
                 '    # FAILING\n'
             )
+        save_check(self.tmpdir, {
+            ('All Good', 'Works'): 'passing',
+            ('Broken', 'Fails'): 'failing',
+        })
 
         path = self.viz.generate_dashboard()
         with open(path) as f:
@@ -363,7 +384,7 @@ class TestScanFeatures(unittest.TestCase):
     def setUp(self):
         self.tmpdir = tempfile.mkdtemp()
         self.viz = BehaviorVisualizer(self.tmpdir)
-        self.behaviors_dir = os.path.join(self.tmpdir, 'docs', 'behaviors')
+        self.behaviors_dir = os.path.join(self.tmpdir, 'docs', 'goodboy', 'behaviors')
         os.makedirs(self.behaviors_dir, exist_ok=True)
 
     def test_empty_dir(self):
@@ -395,12 +416,24 @@ class TestScanFeatures(unittest.TestCase):
                 '  Scenario: B\n    Given b\n    # FAILING\n'
                 '  Scenario: C\n    Given c\n'
             )
+        save_check(self.tmpdir, {
+            ('Mixed', 'A'): 'passing',
+            ('Mixed', 'B'): 'failing',
+        })
 
         features = self.viz._scan_features()
         self.assertEqual(len(features), 1)
         feat = features[0]
         self.assertEqual(feat['passing'], 1)
         self.assertEqual(feat['failing'], 1)
+        self.assertEqual(feat['untested'], 1)
+
+    def test_written_markers_do_not_count_as_checked(self):
+        with open(os.path.join(self.behaviors_dir, 'test.feature'), 'w') as f:
+            f.write('Feature: Claimed\n  Scenario: A\n    Given a\n    # PASSING\n')
+
+        feat = self.viz._scan_features()[0]
+        self.assertEqual(feat['passing'], 0)
         self.assertEqual(feat['untested'], 1)
 
     def test_ignores_non_feature_files(self):

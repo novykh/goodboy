@@ -1,138 +1,111 @@
 #!/usr/bin/env python3
 """
-goodboy PreToolUse enforcement hook.
+goodboy PreToolUse gate.
 
-Intercepts Write and Edit tool calls to ensure output uses behavioral
-language instead of code. Reads hook input from stdin in Claude Code
-plugin format and outputs a JSON decision.
+While goodboy is on, nothing the user reads may contain code:
+  - behavior files (.feature) must be complete and code-free
+  - notes saved under docs/goodboy/ must be code-free
+  - questions put to the user must be code-free
+Program files are the thing being built, so they are never gated.
 
 Exit codes:
-  0 — allow (output is behavioral or not a communication tool)
-  2 — deny (output contains code; agent must rethink behaviorally)
+  0 — allow
+  2 — deny (the reason goes to the agent on stderr)
 """
 
+import json
 import os
 import re
 import sys
-import json
+
+from goodboy_common import find_code, mode_active, project_dir, read_input
+
+WRITE_TOOLS = ('Write', 'Edit', 'MultiEdit')
 
 
-def is_behavior_first_mode() -> bool:
-    return os.path.exists('.behavior-first-mode')
-
-
-def is_markdown_file(tool_input: dict) -> bool:
-    file_path = tool_input.get('file_path', '')
-    return file_path.lower().endswith('.md')
-
-
-def is_feature_file(tool_input: dict) -> bool:
-    file_path = tool_input.get('file_path', '')
-    return file_path.lower().endswith('.feature')
+def deny(reason: str) -> None:
+    print(json.dumps({
+        'hookSpecificOutput': {
+            'hookEventName': 'PreToolUse',
+            'permissionDecision': 'deny',
+            'permissionDecisionReason': reason,
+        }
+    }))
+    print(reason, file=sys.stderr)
+    sys.exit(2)
 
 
 def is_valid_gherkin(content: str) -> bool:
-    has_feature = bool(re.search(r'^Feature:', content, re.MULTILINE))
-    has_scenario = bool(re.search(r'^\s+Scenario:', content, re.MULTILINE))
+    has_feature = bool(re.search(r'^\s*Feature:', content, re.MULTILINE))
+    has_scenario = bool(re.search(
+        r'^\s+(?:Scenario|Scenario Outline|Example):', content, re.MULTILINE
+    ))
     return has_feature and has_scenario
 
 
-def contains_code(content: str) -> bool:
-    """Detect if content has code-like patterns."""
-    patterns = [
-        r'```',                     # code blocks
-        r'import\s+\w+',           # imports
-        r'function\s+\w+\(',       # function definitions
-        r'class\s+\w+',            # class definitions
-        r'def\s+\w+\(',            # Python functions
-        r'\.\w+\(',                # method calls
-        r'src/|lib/|components/',  # file paths
-        r'=>|->',                   # arrow operators
-    ]
-    return any(re.search(p, content) for p in patterns)
+def written_texts(tool_input: dict) -> list:
+    texts = [tool_input.get('content'), tool_input.get('new_string')]
+    edits = tool_input.get('edits')
+    if isinstance(edits, list):
+        texts.extend(e.get('new_string') for e in edits if isinstance(e, dict))
+    return [t for t in texts if t]
 
 
-def is_behavioral(content: str) -> bool:
-    """Check if content uses behavioral language."""
-    behavioral_markers = [
-        'user sees', 'user clicks', 'system shows',
-        'expected behavior', 'actual behavior',
-        'when', 'then', 'should', 'flow:',
-        'behavior flow', 'word-flow',
-        'scenario:', 'given', 'feature:',
-    ]
-    return any(marker in content.lower() for marker in behavioral_markers)
+def is_goodboy_note(file_path: str) -> bool:
+    path = file_path.replace(os.sep, '/').lower()
+    return 'docs/goodboy/' in path and path.endswith(('.md', '.txt'))
+
+
+def code_reason(where: str, signs: list) -> str:
+    return (
+        f'{where} must be in plain language, but it contains '
+        f'{", ".join(signs)}. Rewrite it as what people see and experience: '
+        'no code, no file names, no commands, no internal names.'
+    )
 
 
 def main() -> None:
-    try:
-        hook_input = json.loads(sys.stdin.read())
-    except (json.JSONDecodeError, EOFError):
-        print(json.dumps({}))
-        sys.exit(0)
+    hook_input = read_input()
+    if not mode_active(project_dir(hook_input)):
+        return
 
-    if not is_behavior_first_mode():
-        print(json.dumps({}))
-        sys.exit(0)
+    tool_name = hook_input.get('tool_name')
+    tool_input = hook_input.get('tool_input')
+    if not isinstance(tool_input, dict):
+        return
 
-    tool_name = hook_input.get('tool_name', '')
-    tool_input = hook_input.get('tool_input', {})
+    if tool_name == 'AskUserQuestion':
+        signs = find_code(tool_input)
+        if signs:
+            deny(code_reason('A question for the user', signs))
+        return
 
-    if tool_name in ('Write', 'Edit', 'MultiEdit'):
-        content = tool_input.get('content', '') or tool_input.get('new_string', '')
+    if tool_name not in WRITE_TOOLS:
+        return
 
-        if is_feature_file(tool_input):
-            if not is_valid_gherkin(content):
-                result = {
-                    "hookSpecificOutput": {
-                        "permissionDecision": "deny"
-                    },
-                    "systemMessage": (
-                        "This .feature file is missing required Gherkin structure. "
-                        "It must have a 'Feature:' line and at least one 'Scenario:' "
-                        "with Given/When/Then steps. Fix the format and try again."
-                    )
-                }
-                print(json.dumps(result))
-                sys.exit(2)
-            print(json.dumps({}))
-            sys.exit(0)
+    file_path = tool_input.get('file_path')
+    file_path = file_path if isinstance(file_path, str) else ''
+    texts = written_texts(tool_input)
 
-        if contains_code(content) and not is_behavioral(content):
-            if is_markdown_file(tool_input):
-                result = {
-                    "systemMessage": (
-                        "This document contains technical content (code, file paths, "
-                        "or implementation details). You MUST now provide a behavioral "
-                        "translation of this document for the user. Restate everything "
-                        "in behavioral language: what does the user SEE or EXPERIENCE? "
-                        "Use the behavior-translator skill format — word-flow diagrams, "
-                        "no code, no jargon."
-                    )
-                }
-                print(json.dumps(result))
-                sys.exit(0)
-            else:
-                result = {
-                    "hookSpecificOutput": {
-                        "permissionDecision": "deny"
-                    },
-                    "systemMessage": (
-                        "⛔ Output contains code. You must express this in "
-                        "behavioral terms only. Rethink using behavioral mapping: "
-                        "What does the user SEE or EXPERIENCE?"
-                    )
-                }
-                print(json.dumps(result))
-                sys.exit(2)
-        else:
-            print(json.dumps({}))
-            sys.exit(0)
-    else:
-        # Not a communication tool — allow
-        print(json.dumps({}))
-        sys.exit(0)
+    if file_path.lower().endswith('.feature'):
+        content = tool_input.get('content')
+        if tool_name == 'Write' and not (
+            isinstance(content, str) and is_valid_gherkin(content)
+        ):
+            deny(
+                'A behavior file must be written in plain language with a '
+                '"Feature:" line and at least one "Scenario:" made of '
+                'Given / When / Then steps. Fix the format and try again.'
+            )
+        signs = find_code(texts)
+        if signs:
+            deny(code_reason('A behavior file', signs))
+    elif is_goodboy_note(file_path):
+        signs = find_code(texts)
+        if signs:
+            deny(code_reason('A note the user will read', signs))
 
 
 if __name__ == '__main__':
     main()
+    sys.exit(0)
