@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Software Without Reading Code | goodboy</title>
+<meta name="description" content="goodboy is a free Claude Code plugin for people who don’t code. Your AI agent explains its work in plain words and pictures, and you decide what gets built.">
+<meta name="theme-color" content="#191914"><link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/press.css">
+</head><body>
+<a class="skip" href="#main">Skip to story</a>
+<header class="top"><div class="top-inner"><a class="brand" href="/" aria-label="goodboy home"><span class="mark" aria-hidden="true">G</span> GOOD BOY</a><nav aria-label="Main navigation"><a href="#pictures">Pictures</a><a href="#safety">Safety net</a><a href="/field-guide">Field guide</a></nav><a class="kit-link" href="#install">Install <span aria-hidden="true">↗</span></a></div></header>
+<main id="main" class="paper">
+<div class="date-line"><span>INDEPENDENT PRODUCT PRESS</span><span>NO CODE WAS SHOWN IN THE MAKING OF THIS PAGE*</span></div>
+<div class="masthead"><span class="stars" aria-hidden="true">✷</span><p>Good Boy</p><span class="stars" aria-hidden="true">✷</span></div>
+<div class="edition"><span>VOL. I <i> / </i> NO. 001</span><b>THE PLAIN-WORDS EDITION</b><span>FIELD NOTES FOR PEOPLE WHO DON’T CODE</span></div>
+<section class="lead" aria-labelledby="headline"><div class="lead-text"><p class="flag"><span aria-hidden="true">★</span> SPECIAL REPORT</p><h1 id="headline">SIT. STAY.<br>SPEAK <em>HUMAN.</em></h1>
+<p class="dek">You asked for a cancel button. Your AI agent answered with a lecture on middleware. goodboy is a free plugin for Claude Code that makes the agent explain its work in plain words and pictures, so you can decide what gets built without reading a line of code.</p>
+<a class="story-link" href="#install">Teach your agent to behave <span aria-hidden="true">→</span></a></div>
+<figure class="hero-art"><!-- hero --><figcaption>FIG. 01 <span>/</span> THE CORRECTION</figcaption></figure></section>
+<div class="wire"><b>ON THE WIRE</b><span>Plain words only</span><i aria-hidden="true">✦</i><span>Pictures before paragraphs</span><i aria-hidden="true">✦</i><span>Every agreement written down</span><i aria-hidden="true">✦</i><span>Free and open source</span></div>
+<div class="inside">
+  <article id="dispatch">
+    <p class="section-label">THE DISPATCH</p>
+    <h2>You say what should happen.<br>It draws what will.</h2>
+    <p class="opening">Tell the agent what you want the way you’d tell a colleague: “When someone cancels, they keep access until the end of the month.” You don’t need the right words. You need to know what you expect to see.</p>
+    <p>The agent turns that into a picture of the behavior, step by step, and checks its own picture for gaps before showing you. Did anyone say what happens if the payment fails? What if they cancel twice? It asks you those questions in your language, because they are product questions.</p>
+    <p>When the picture matches what you meant, you say yes. goodboy saves that agreement in plain sentences. Over time you get a written record of what your product is supposed to do, built one conversation at a time.</p>
+    <a class="source" href="/field-guide">See a first session, step by step →</a>
+  </article>
+  <aside id="install">
+    <div class="ad-head"><span>TRAINER’S KIT</span><span aria-hidden="true">✷</span></div>
+    <div class="ad-body">
+      <h2>GOOD<br><em>BOY</em></h2>
+      <p>Free, open source, and installed in a minute. You need Claude Code running first.</p>
+      <ol>
+        <li>Paste these two lines into Claude Code, one at a time:</li>
+      </ol>
+      <p class="paste">/plugin marketplace add novykh/goodboy
+/plugin install goodboy@novykh</p>
+      <ol start="2">
+        <li>Then say: <em>“Be a goodboy. I don’t know code.”</em></li>
+      </ol>
+      <p>That is the last code-shaped thing this page will ask of you.</p>
+      <a class="button" href="/go/github">Get goodboy on GitHub <span aria-hidden="true">↗</span></a>
+      <p><a class="source" href="/field-guide">Never opened Claude Code? Start with the field guide →</a></p>
+      <p><a class="source" href="https://github.com/novykh/goodboy/blob/main/CHANGELOG.md">Read what changed in each version ↗</a></p>
+    </div>
+  </aside>
+</div>
+<section class="guide" id="translation">
+  <p class="section-label">THE TRANSLATION DESK</p>
+  <h2>What it wanted to say. What you hear.</h2>
+  <p class="intro">An agent’s first instinct is to report what it did to the code. goodboy’s rules point it at what changes for the people using your product. These pairs are illustrations of the difference.</p>
+  <table class="algorithm-table translation" aria-label="Technical phrasing next to the plain-words version">
+    <thead><tr><th scope="col">The agent’s first draft</th><th scope="col">With goodboy</th></tr></thead>
+    <tbody>
+      <tr><td>Refactored the auth middleware to validate the session token on every request.</td><td>People stay signed in for a week. After that they’re asked to sign in again.</td></tr>
+      <tr><td>Added a nightly job that purges soft-deleted rows older than 30 days.</td><td>Deleted items wait in the bin for 30 days. Then they’re gone for good.</td></tr>
+      <tr><td>The payment webhook handler is returning a 500 on receipt events.</td><td>A customer paid, but never got their receipt. Want me to fix that first?</td></tr>
+      <tr><td>Should I use Postgres or SQLite for persistence?</td><td>Will more than one person use this at the same time?</td></tr>
+    </tbody>
+  </table>
+</section>
+<section class="guide" id="pictures">
+  <p class="section-label">THE PICTURE DESK</p>
+  <h2>Pictures before paragraphs.</h2>
+  <p class="intro">Some decisions are easier to see than to read. goodboy’s pattern book gives the agent 13 ways to draw a behavior and a rule for picking one: a tree for pricing rules, a funnel for drop-off, a timeline for anything scheduled. A simple behavior stays a simple sentence.</p>
+  <div class="gallery">
+    <figure><pre class="terminal" role="img" aria-label="A decision flow: a customer enters an email, and the flow branches on whether it is already registered.">[Customer enters email]
+  → [Email already registered?]
+    → <b>yes</b> → [Show "This email is already
+            registered. Try logging in?"]
+    → <b>no</b>  → [Continue to password step]</pre><figcaption><b>Fig. 02 / Decision flow</b><span>For a yes-or-no fork. You see both roads before either is built.</span></figcaption></figure>
+    <figure><pre class="terminal" role="img" aria-label="A tree of pricing plans. Free, Pro and Team have features listed. Enterprise is marked missing.">Pricing
+├── Free
+│   ├── 1 project
+│   └── Basic features
+├── Pro ($29/mo)
+│   ├── Unlimited projects
+│   └── Priority support
+├── Team ($99/mo)
+│   ├── Everything in Pro
+│   └── 10 seats included
+└── Enterprise — <i>MISSING</i>
+    └── No pricing or features defined</pre><figcaption><b>Fig. 03 / Tree</b><span>For rules with many branches. The hole in the plan is labelled as a hole.</span></figcaption></figure>
+    <figure><pre class="terminal" role="img" aria-label="A funnel from visiting the homepage at 100 percent down to a first project at 12 percent.">Visit homepage    <b>████████████████████</b>  100%
+  ↓
+Click "Sign Up"   <b>████████████</b>          58%
+  ↓
+Complete form     <b>██████</b>                31%
+  ↓
+Verify email      <b>████</b>                  22%
+  ↓
+First project     <b>██</b>                    12%</pre><figcaption><b>Fig. 04 / Funnel</b><span>For drop-off between steps. The widest gap is where to look first.</span></figcaption></figure>
+    <figure><pre class="terminal" role="img" aria-label="A timeline of trial emails from day 0 to day 13.">Day 0   ── Customer signs up
+  │        Welcome email sent immediately
+  │
+Day 1   ── "Getting started" email
+  │
+Day 7   ── Trial halfway reminder
+  │        "You have 7 days left"
+  │
+Day 13  ── Trial ending warning
+           "Your trial ends tomorrow"</pre><figcaption><b>Fig. 05 / Timeline</b><span>For anything scheduled. Read it top to bottom like a calendar.</span></figcaption></figure>
+    <figure class="wide"><div class="terminal"><table class="terminal-table"><caption>Cancelling a subscription</caption>
+      <thead><tr><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+      <tbody>
+        <tr><td>Cancel removes access immediately</td><td>Cancel preserves access until period ends</td></tr>
+        <tr><td>No confirmation prompt</td><td>"Are you sure?" prompt shown</td></tr>
+        <tr><td>No email sent</td><td>Confirmation email sent on cancellation</td></tr>
+      </tbody></table></div><figcaption><b>Fig. 06 / Before and after</b><span>For a change to something that already exists. What you have on the left, what you’ll get on the right.</span></figcaption></figure>
+  </div>
+  <p class="figure-note">Figures 02 to 06 are the example drawings from goodboy’s own pattern book, shown as they appear in your terminal. The plans, prices and percentages in them are sample content.</p>
+</section>
+<section class="guide" id="safety">
+  <p class="section-label">THE SAFETY DESK</p>
+  <h2>If you can’t read it, who checks it?</h2>
+  <p class="intro">An engineer catches an agent’s mistakes by reading its code. You won’t be doing that, so something else has to stand in. Here is what goodboy puts between you and a confident-sounding mistake today, and where it still falls short.</p>
+  <dl class="tally"><div><dt>Steps to every agreement: map, confirm, save</dt><dd>3</dd></div><div><dt>Ways to draw a behavior</dt><dd>13</dd></div><div><dt>Lines of code you’re asked to read</dt><dd>0</dd></div></dl>
+  <div class="columns">
+    <article><span class="step">THE RULEBOOK</span><h3>No code. No file names. No jargon.</h3><p>The agent works from written rules that forbid all three in what it says to you. When it can’t put something in plain words, its instruction is to ask what you expect to see.</p></article>
+    <article><span class="step">THE PICTURE TEST</span><h3>It has to draw it first.</h3><p>Before answering, the agent maps the behavior from start to finish and looks for gaps, contradictions and loops. A plan that can’t be drawn isn’t finished, and you find out before anything is built.</p></article>
+    <article><span class="step">THE RECORD</span><h3>Every yes is written down.</h3><p>Nothing counts as agreed until you confirm the picture. Each confirmed behavior is saved in plain sentences, so the record stays something you can hold the agent to.</p></article>
+  </div>
+  <div class="limits" id="limits">
+    <p class="section-label">CORRECTIONS AND LIMITS / VERSION 0.2</p>
+    <h3>What goodboy checks, and where it stops.</h3>
+    <dl class="check-list">
+      <div><dt>A slip gets sent back</dt><dd>Every reply is inspected the moment the agent finishes it. If it contains code, a file name, a command or raw error text, the agent is told to say it again in plain words. You may see the first attempt go by before the redo. The check hunts for code, not for every technical word, so if jargon gets through, tell it: “plain words, please.”</dd></div>
+      <div><dt>“Working” has to be earned</dt><dd>After the agent changes anything, your agreed behaviors are run for real. Each one comes back as working, not working, or not checked yet, and an agent that says “done” without the run to back it up is handed the real result. The run is only as good as the checks the agent wrote for it, so still try the result yourself.</dd></div>
+      <div><dt>Claude Code is still Claude Code</dt><dd>goodboy changes how the agent talks. It does not restyle the app around it, so you may still see Claude Code’s own prompts asking to approve an action.</dd></div>
+    </dl>
+  </div>
+  <a class="source guide-link" href="/guides/building-blind">Read the long version: can you build what you can’t read? →</a>
+</section>
+<section class="guide" id="reading">
+  <p class="section-label">THE READING ROOM</p>
+  <h2>Where the idea comes from.</h2>
+  <ul class="reading">
+    <li><span>THE TERM</span><a href="https://en.wikipedia.org/wiki/Vibe_coding">Vibe coding ↗</a><p>Wikipedia’s entry on describing software to an AI and letting it write the code. The term dates from February 2025.</p></li>
+    <li><span>THE CAUTION</span><a href="https://simonwillison.net/2025/Mar/19/vibe-coding/">Not all AI-assisted programming is vibe coding ↗</a><p>Simon Willison on the difference between building without reviewing the code and doing it responsibly.</p></li>
+    <li><span>THE METHOD</span><a href="https://en.wikipedia.org/wiki/Behavior-driven_development">Behavior-driven development ↗</a><p>The older practice goodboy borrows from: business and technical people agreeing on behavior in shared, plain sentences.</p></li>
+    <li><span>THE FORMAT</span><a href="https://cucumber.io/docs/gherkin/reference/">The Gherkin reference ↗</a><p>The Given, When, Then sentence format goodboy uses to save what you agreed. You never have to write it.</p></li>
+    <li><span>THE WORKSHOP</span><a href="https://code.claude.com/docs/en/quickstart">Claude Code quickstart ↗</a><p>Install the tool goodboy plugs into and start your first session.</p></li>
+    <li><span>THE SOURCE</span><a href="https://github.com/novykh/goodboy">goodboy on GitHub ↗</a><p>Every rule the agent follows, in the open under the MIT licence. Bring an engineer friend if you want a second opinion.</p></li>
+  </ul>
+  <p class="figure-note">* Almost. The comic contains one sentence of jargon, for educational purposes, and the install box has two lines to paste.</p>
+</section>
+</main><footer><div><a class="brand" href="/"><span class="mark" aria-hidden="true">G</span> GOOD BOY</a><a href="#main">Back to the front page ↑</a></div></footer></body></html>

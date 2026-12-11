@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!server.mjs
+!metrics.mjs
+!seo.mjs
+!assets.mjs
+!package.json
+!package-lock.json
+!public/
+!public/**
+**/.DS_Store
