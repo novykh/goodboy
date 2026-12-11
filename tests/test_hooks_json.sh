@@ -82,10 +82,10 @@ else:
     print('')
 ")
 
-if [ "$pretool_matcher" = "Write|Edit|MultiEdit" ]; then
-    pass_test "PreToolUse matcher is 'Write|Edit|MultiEdit'"
+if [ "$pretool_matcher" = "Write|Edit|MultiEdit|AskUserQuestion" ]; then
+    pass_test "PreToolUse matcher is 'Write|Edit|MultiEdit|AskUserQuestion'"
 else
-    fail_test "PreToolUse matcher is 'Write|Edit|MultiEdit'" "Got: $pretool_matcher"
+    fail_test "PreToolUse matcher is 'Write|Edit|MultiEdit|AskUserQuestion'" "Got: $pretool_matcher"
 fi
 
 # ── Test: has SessionStart hook ──

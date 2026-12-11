@@ -3,8 +3,9 @@
 # Loads behavior-translator context at session start.
 #
 # Two activation paths:
-#   1. Natural language (primary): User says the phrase → UserPromptSubmit hook detects it
-#   2. File flag (secondary): .behavior-first-mode in project root → auto-activates every session
+#   1. The user says the phrase or types /goodboy:start → the UserPromptSubmit
+#      hook creates .behavior-first-mode in the project root
+#   2. .behavior-first-mode already exists → active from the first message
 
 set -euo pipefail
 
@@ -25,12 +26,13 @@ print(json.dumps(raw)[1:-1])
 # CLAUDE_PROJECT_DIR is set by Claude Code to the user's project root
 project_dir="${CLAUDE_PROJECT_DIR:-$(pwd)}"
 activation_message=""
+check_command="python3 \\\"${PLUGIN_ROOT}/skills/behavior-translator/check.py\\\""
 
 if [ -f "${project_dir}/.behavior-first-mode" ]; then
-    activation_message="\\n\\n<EXTREMELY_IMPORTANT>\\nBEHAVIOR-FIRST MODE ACTIVE (via .behavior-first-mode file).\\nUse the behavior-translator skill for ALL interactions this session.\\nYou MUST express everything in behavioral language. No code, no technical jargon, no file paths.\\nRead the behavior-translator skill via the Skill tool for full instructions.\\n</EXTREMELY_IMPORTANT>"
+    activation_message="\\n\\n<EXTREMELY_IMPORTANT>\\nBEHAVIOR-FIRST MODE ACTIVE (via .behavior-first-mode file).\\nUse the behavior-translator skill for ALL interactions this session.\\nYou MUST express everything in behavioral language. No code, no technical jargon, no file paths.\\nNever say a behavior works unless the behavior check says so. Run it with: ${check_command}\\nRead the behavior-translator skill via the Skill tool for full instructions.\\n</EXTREMELY_IMPORTANT>"
 fi
 
-session_context="<EXTREMELY_IMPORTANT>\nYou have goodboy.\n\n**Below is the full content of your 'goodboy:being-a-goodboy' skill — your introduction to behavior-first mode. For all other skills, use the 'Skill' tool:**\n\n${using_goodboy_escaped}\n\n${activation_message}\n</EXTREMELY_IMPORTANT>"
+session_context="<EXTREMELY_IMPORTANT>\nYou have goodboy.\n\n**Below is the full content of your 'goodboy:being-a-goodboy' skill — your introduction to behavior-first mode. For all other skills, use the 'Skill' tool:**\n\n${using_goodboy_escaped}\n\nThe goodboy behavior check command is: ${check_command} (add --dashboard to also rebuild the overview page). It is the only source of working / not working / not checked.\n\n${activation_message}\n</EXTREMELY_IMPORTANT>"
 
 # Output context injection as JSON.
 # Claude Code hooks expect hookSpecificOutput.additionalContext.

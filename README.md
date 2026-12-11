@@ -55,7 +55,9 @@ Agent: [Shows you a visual flow diagram]
 ## Key Features
 
 ### 🚫 No Code Zone
-The agent is **mechanically prevented** from showing you code. Not "please don't" — literally can't. A PreToolUse hook blocks any output containing code syntax, file paths, or technical jargon.
+Code is kept out of everything you read, and it is checked, not just requested. Every finished reply is inspected for code, file names, commands and raw error text; a reply that slips is sent back to the agent to be said again in plain language. The same check guards the questions it asks you and the behavior files it saves. Asking "show me the code" does not switch it off.
+
+Limits: the reply check runs when the agent finishes a reply, so a slip can be visible before the redo, and it looks for code rather than every technical word. Claude Code's own screens (action approvals, tool lines) are outside goodboy's reach.
 
 If the agent can't express something behaviorally, that's a signal the behavior itself isn't well-defined yet.
 
@@ -149,13 +151,9 @@ gemini extensions update goodboy
 
 ### Activate
 
-Start any conversation and say "I don't know code" to activate behavior-first mode.
+Say "Be a goodboy" or "I don't know code", or type `/goodboy:start`.
 
-Or auto-activate for a project:
-
-```bash
-touch .behavior-first-mode   # in your project root
-```
+That creates a `.behavior-first-mode` file in the project root, which keeps goodboy and its automatic checks on for this and every later session. To switch goodboy off, a developer deletes that file.
 
 ### Team Installation
 
@@ -246,8 +244,8 @@ Done — behavior is documented
 ### The Architecture
 
 **Three Layers:**
-1. **Enforcement** — PreToolUse hooks block code from reaching you
-2. **Verification** — Agent must prove its thinking via behavioral maps
+1. **Enforcement** — every reply, question and saved behavior file is inspected for code; slips are sent back
+2. **Verification** — agreed behaviors are run for real (with Behave) after every change; "working", "not working" and "not checked yet" come only from that run
 3. **Accumulation** — .feature files grow with every confirmed behavior
 
 **Behind the Scenes:**
@@ -374,7 +372,7 @@ Enable with: `> Switch to developer mode` during your session.
 - [x] Basic visual output
 - [x] HTML dashboard with Mermaid diagrams
 - [x] Plugin marketplace distribution
-- [x] Slash commands (/goodboy-status, /goodboy-dashboard, /goodboy-activate)
+- [x] Slash commands (/goodboy:start, /goodboy:status, /goodboy:dashboard)
 - [x] Multi-platform support (Claude Code, Cursor, Codex, OpenCode, Gemini CLI)
 - [x] Markdown auto-translate (behavioral translation of docs with code)
 

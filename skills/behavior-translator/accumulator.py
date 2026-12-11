@@ -35,7 +35,9 @@ class FeatureAccumulator:
     """Manage behavioral .feature files."""
 
     def __init__(self, project_dir: str) -> None:
-        self.behaviors_dir = os.path.join(project_dir, 'docs', 'behaviors')
+        self.behaviors_dir = os.path.join(
+            project_dir, 'docs', 'goodboy', 'behaviors'
+        )
         os.makedirs(self.behaviors_dir, exist_ok=True)
 
     # ── Public API ──────────────────────────────────────────────

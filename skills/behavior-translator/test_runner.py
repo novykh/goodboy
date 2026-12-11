@@ -31,7 +31,9 @@ class BehaviorTestRunner:
 
     def __init__(self, project_dir: str) -> None:
         self.project_dir = project_dir
-        self.behaviors_dir = os.path.join(project_dir, 'docs', 'behaviors')
+        self.behaviors_dir = os.path.join(
+            project_dir, 'docs', 'goodboy', 'behaviors'
+        )
         self.steps_dir = os.path.join(project_dir, 'tests', 'step_definitions')
 
     # ── Public API ──────────────────────────────────────────────
@@ -102,6 +104,47 @@ class BehaviorTestRunner:
             })
 
         return self._aggregate_results(results)
+
+    def detect(self) -> Optional[str]:
+        """Name of the available test runner, or None."""
+        return self._detect_runner()
+
+    def run_directory(self, runner: str) -> Optional[List[Dict[str, Any]]]:
+        """Run every behavior once. Returns the runner's own report, or None
+        when the report cannot be read."""
+        import json
+        import tempfile
+
+        behaviors = os.path.join('docs', 'goodboy', 'behaviors')
+        with tempfile.TemporaryDirectory() as folder:
+            report_path = os.path.join(folder, 'report.json')
+            commands = {
+                'behave': [
+                    'behave', '--format', 'json', '--outfile', report_path,
+                    '--no-capture', behaviors,
+                ],
+                'cucumber': [
+                    'cucumber', '--format', 'json', '--out', report_path,
+                    behaviors,
+                ],
+                'cucumber-js': [
+                    'npx', '--no-install', 'cucumber-js',
+                    '--format', f'json:{report_path}', behaviors,
+                ],
+            }
+            subprocess.run(
+                commands[runner],
+                capture_output=True,
+                text=True,
+                cwd=self.project_dir,
+                timeout=240,
+            )
+            try:
+                with open(report_path, encoding='utf-8') as f:
+                    report = json.load(f)
+            except (OSError, ValueError):
+                return None
+        return report if isinstance(report, list) else None
 
     def check_runner_available(self) -> bool:
         """Check if a test runner is available."""
@@ -296,8 +339,8 @@ class BehaviorTestRunner:
                     'details': [{'stderr': raw.get('stderr', '')}],
                 }
             return {
-                'status': 'passing',
-                'message': 'This behavior is working as expected ✓',
+                'status': 'untested',
+                'message': "This behavior is described but hasn't been verified yet.",
                 'details': [],
             }
 

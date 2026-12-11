@@ -36,7 +36,9 @@ class BehaviorVisualizer:
 
     def __init__(self, project_dir: str) -> None:
         self.project_dir = project_dir
-        self.behaviors_dir = os.path.join(project_dir, 'docs', 'behaviors')
+        self.behaviors_dir = os.path.join(
+            project_dir, 'docs', 'goodboy', 'behaviors'
+        )
         self.css_path = os.path.join(
             os.path.dirname(__file__),
             'references',
@@ -127,7 +129,9 @@ class BehaviorVisualizer:
         Returns the output file path.
         """
         if output_path is None:
-            output_path = os.path.join(self.behaviors_dir, 'dashboard.html')
+            output_path = os.path.join(
+                self.project_dir, 'docs', 'goodboy', 'dashboard.html'
+            )
 
         features = self._scan_features()
 
@@ -169,7 +173,7 @@ class BehaviorVisualizer:
     <div class="stats">
       <span class="status-passing">{total_passing} passing</span>
       <span class="status-failing">{total_failing} failing</span>
-      <span class="status-untested">{total_untested} untested</span>
+      <span class="status-untested">{total_untested} not checked</span>
     </div>
 
     <h2>Features</h2>
@@ -232,37 +236,33 @@ h1 { color: #7dd3fc; }
 """
 
     def _scan_features(self) -> List[Dict[str, Any]]:
-        """Scan .feature files for dashboard data."""
-        features = []
-        if not os.path.isdir(self.behaviors_dir):
-            return features
+        """Count behaviors per feature from the last real check.
 
-        for filename in sorted(os.listdir(self.behaviors_dir)):
-            if not filename.endswith('.feature'):
-                continue
-            filepath = os.path.join(self.behaviors_dir, filename)
-            with open(filepath, 'r') as f:
-                content = f.read()
+        A scenario counts as passing or failing only when the saved check
+        says so; everything else is not checked.
+        """
+        from check import list_scenarios, load_status
 
-            title_match = re.search(
-                r'^Feature: (.+)$', content, re.MULTILINE
-            )
-            title = title_match.group(1) if title_match else filename
+        checked = {}
+        for behavior in (load_status(self.project_dir) or {}).get('behaviors', []):
+            key = (behavior.get('feature'), behavior.get('scenario'))
+            checked[key] = behavior.get('status')
 
-            total = len(re.findall(r'  Scenario:', content))
-            passing = len(re.findall(r'# PASSING', content))
-            failing = len(re.findall(r'# FAILING', content))
-            untested = total - passing - failing
-
-            features.append({
-                'filename': filename,
-                'title': title,
-                'passing': passing,
-                'failing': failing,
-                'untested': max(0, untested),
+        features: Dict[str, Dict[str, Any]] = {}
+        for scenario in list_scenarios(self.project_dir):
+            title = scenario['feature']
+            counts = features.setdefault(title, {
+                'title': title, 'passing': 0, 'failing': 0, 'untested': 0,
             })
+            status = checked.get((title, scenario['scenario']))
+            if status == 'passing':
+                counts['passing'] += 1
+            elif status == 'failing':
+                counts['failing'] += 1
+            else:
+                counts['untested'] += 1
 
-        return features
+        return list(features.values())
 
     @staticmethod
     def _indent(text: str, spaces: int) -> str:

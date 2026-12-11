@@ -2,74 +2,49 @@
 """
 goodboy UserPromptSubmit hook.
 
-Fires when the user sends a message. In behavior-first mode,
-detects technical language and reminds the agent to reframe
-in behavioral terms.
+Switches goodboy on when the user asks for it, and restates the rules to
+the agent on every message while it is on. Plain text printed here is added
+to what the agent reads.
 
-Exit code: always 0 (UserPromptSubmit cannot block)
+Exit code: always 0
 """
 
-import os
 import re
 import sys
-import json
 
+from goodboy_common import RULES, activate, mode_active, project_dir, read_input
 
-TECHNICAL_PATTERNS = [
-    r'\bAPI\b',
-    r'\bendpoint\b',
-    r'\bdatabase\b',
-    r'\bquery\b',
-    r'\blatency\b',
-    r'\bserver\b',
-    r'\bdeploy\b',
-    r'\bmigration\b',
-    r'\bschema\b',
-    r'\bcache\b',
-    r'\bCPU\b',
-    r'\bmemory\b',
-    r'\bcontainer\b',
-    r'\bDocker\b',
-    r'\bKubernetes\b',
-]
-
-
-def is_behavior_first_mode() -> bool:
-    return os.path.exists('.behavior-first-mode')
-
-
-def contains_technical_language(text: str) -> bool:
-    return any(re.search(p, text, re.IGNORECASE) for p in TECHNICAL_PATTERNS)
+ACTIVATION = re.compile(
+    r"/goodboy:start\b|\bgoodboy\b|\bbe\s+a\s+good\s+boy\b"
+    r"|\bi\s+(?:don'?t|do\s+not)\s+know\s+code\b",
+    re.IGNORECASE,
+)
+ASKS_FOR_CODE = re.compile(
+    r'\b(?:show|see|give|paste|print|read)\b.{0,30}\b(?:code|source|diff|script)\b',
+    re.IGNORECASE,
+)
 
 
 def main() -> None:
-    try:
-        hook_input = json.loads(sys.stdin.read())
-    except (json.JSONDecodeError, EOFError):
-        print(json.dumps({}))
-        sys.exit(0)
+    hook_input = read_input()
+    root = project_dir(hook_input)
+    prompt = hook_input.get('prompt')
+    prompt = prompt if isinstance(prompt, str) else ''
 
-    if not is_behavior_first_mode():
-        print(json.dumps({}))
-        sys.exit(0)
+    if not mode_active(root):
+        if not ACTIVATION.search(prompt):
+            return
+        activate(root)
 
-    user_prompt = hook_input.get('user_prompt', '')
-
-    if contains_technical_language(user_prompt):
-        result = {
-            "systemMessage": (
-                "The user's message contains technical terms. "
-                "Reframe your response in behavioral language: "
-                "what does the user SEE or EXPERIENCE? Do not "
-                "echo the technical terms back."
-            )
-        }
-        print(json.dumps(result))
-        sys.exit(0)
-
-    print(json.dumps({}))
-    sys.exit(0)
+    print(RULES)
+    if ASKS_FOR_CODE.search(prompt):
+        print(
+            'They asked to see code. Do not show any. Say kindly that goodboy '
+            'keeps code out of sight, then offer a plain-language walkthrough '
+            'or a picture of what it does.'
+        )
 
 
 if __name__ == '__main__':
     main()
+    sys.exit(0)

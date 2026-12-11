@@ -212,12 +212,28 @@ The `<meta http-equiv="refresh" content="3">` tag auto-refreshes the page every 
 
 ### Status Reporting
 
-| Status | What the User Sees |
+A status is never your opinion. It is what the goodboy behavior check printed the last time it ran (the command is in your session context). Run it again whenever anything changed.
+
+| The check says | What the User Sees |
 |--------|-------------------|
-| Passing | "This behavior is working as expected ✓" |
-| Failing | "Expected: [what should happen]. Actual: [what happens instead]. Gap: [plain language explanation]" |
-| Untested | "This behavior is described but hasn't been verified yet" |
-| Error | "Something prevented us from checking this behavior. Let's try again." |
+| working | "This behavior is working as expected ✓" |
+| not working | "Expected: [what should happen]. Actual: [what happens instead]." in plain language, plus the step where it stopped |
+| not checked yet | "This behavior is described but hasn't been checked yet" |
+| nothing could be checked | "I couldn't check this yet. Let me set the checking up." |
+
+## Build and Check
+
+When the user asks you to build or change something, each agreed scenario is the definition of done.
+
+1. **Make it checkable.** For every scenario, write the step code that acts out its Given / When / Then against the real product. Step code lives in `docs/goodboy/behaviors/steps/` and runs with Behave. If Behave is missing, install it quietly; the user does not need to hear about it.
+2. **See it fail.** Run the behavior check before building. A new scenario should show as not working. If it already shows as working, the steps are not really testing anything — fix them.
+3. **Build.** Write the smallest change that makes the scenario work.
+4. **Check again.** Run the behavior check. Only what it reports as working may be described as working.
+5. **Report plainly.** Tell the user what is working, what is not, and what is not checked yet, in those words.
+
+A hook runs the same check when you finish a reply after changing the project. If a behavior is not working, or you said something works that the check does not back up, your reply is handed back to you with the real result.
+
+A scenario whose steps are missing or skipped counts as not checked yet, never as working.
 
 ## Feature File Accumulation
 
@@ -225,7 +241,7 @@ When the user confirms a behavioral map, you MUST save it immediately using the 
 
 **Where:** `docs/goodboy/behaviors/[topic-slug].feature`
 - Use lowercase, hyphens for spaces (e.g., `subscription-cancellation.feature`)
-- Create `docs/goodboy/behaviors/` directory if it doesn't exist (use Bash: `mkdir -p docs/behaviors`)
+- The Write tool creates the `docs/goodboy/behaviors/` folder if it doesn't exist
 - If the file already exists, use the Edit tool to append the new scenario
 
 **Format:**
@@ -233,7 +249,6 @@ When the user confirms a behavioral map, you MUST save it immediately using the 
 ```gherkin
 # Behavioral Spec: [Topic]
 # Last Updated: [Date]
-# Status: [X scenarios passing, Y failing]
 
 Feature: [Topic in plain language]
   [One-sentence description of why this behavior matters]
@@ -246,7 +261,7 @@ Feature: [Topic in plain language]
     And [additional outcome]
 ```
 
-**This is NOT optional.** Every confirmed behavior must be written to a `.feature` file. The enforce-behavioral hook will allow `.feature` files because they contain behavioral markers (Feature:, Scenario:, Given, When, Then).
+**This is NOT optional.** Every confirmed behavior must be written to a `.feature` file. A hook inspects every behavior file you save: it must have a `Feature:` line and at least one `Scenario:`, and it must not contain code, file names, commands or internal names. Never write a status ("passing", "failing") into a behavior file — statuses come only from the behavior check.
 
 These files are the **contract** between what the user described and what the system does. They are safe to share with anyone — no technical knowledge needed to read them.
 
