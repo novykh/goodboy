@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" class="slap" role="img" aria-labelledby="slap-title">
+<title id="slap-title">Comic panel. A product manager in a red blazer slaps a robot agent mid-sentence. The robot was saying it refactored the auth middleware. She replies: be a good boy, explain it like I'm five, and bring graphs.</title>
+<defs>
+<pattern id="slap-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.6" fill="#1c1c18" fill-opacity=".16"/><circle cx="12" cy="12" r="2.6" fill="#1c1c18" fill-opacity=".16"/></pattern>
+<path id="slap-ray" d="M590 545 L545 -900 L635 -900Z"/>
+</defs>
+<rect width="1536" height="1024" fill="#ffd249"/>
+<g class="slap-rays" fill="#f9f4e7" fill-opacity=".55"><use href="#slap-ray" transform="rotate(0 590 545)"/><use href="#slap-ray" transform="rotate(20 590 545)"/><use href="#slap-ray" transform="rotate(40 590 545)"/><use href="#slap-ray" transform="rotate(60 590 545)"/><use href="#slap-ray" transform="rotate(80 590 545)"/><use href="#slap-ray" transform="rotate(100 590 545)"/><use href="#slap-ray" transform="rotate(120 590 545)"/><use href="#slap-ray" transform="rotate(140 590 545)"/><use href="#slap-ray" transform="rotate(160 590 545)"/><use href="#slap-ray" transform="rotate(180 590 545)"/><use href="#slap-ray" transform="rotate(200 590 545)"/><use href="#slap-ray" transform="rotate(220 590 545)"/><use href="#slap-ray" transform="rotate(240 590 545)"/><use href="#slap-ray" transform="rotate(260 590 545)"/><use href="#slap-ray" transform="rotate(280 590 545)"/><use href="#slap-ray" transform="rotate(300 590 545)"/><use href="#slap-ray" transform="rotate(320 590 545)"/><use href="#slap-ray" transform="rotate(340 590 545)"/></g>
+<rect width="1536" height="1024" fill="url(#slap-dots)"/>
+
+<g class="slap-bits" font-family="'IBM Plex Mono','Courier New',monospace" font-weight="700" font-size="62" fill="#1c1c18">
+<text transform="translate(60 440) rotate(-22)">{ }</text>
+<text transform="translate(52 335) rotate(-8)">=&gt;</text>
+<text transform="translate(40 585) rotate(14)">&lt;/&gt;</text>
+<text transform="translate(40 720) rotate(-12)">( );</text>
+</g>
+
+<g class="slap-bot">
+<path d="M120 1024 L160 850 Q200 770 320 750 L480 750 Q600 770 640 850 L680 1024Z" fill="#24506b" stroke="#1c1c18" stroke-width="10" stroke-linejoin="round"/>
+<path d="M330 760 Q400 830 470 760" fill="none" stroke="#1c1c18" stroke-width="10"/>
+<path d="M370 800 V900 M430 800 V880" stroke="#f9f4e7" stroke-width="8" stroke-linecap="round"/>
+<g transform="rotate(4 520 900)"><rect x="450" y="872" width="150" height="54" fill="#ffd249" stroke="#1c1c18" stroke-width="6"/><text x="525" y="911" text-anchor="middle" font-family="'IBM Plex Mono','Courier New',monospace" font-weight="700" font-size="32" fill="#1c1c18">AGENT</text></g>
+<g class="slap-recoil"><g transform="rotate(-11 400 700)">
+<rect x="360" y="680" width="80" height="90" fill="#9aa7a4" stroke="#1c1c18" stroke-width="8"/>
+<path d="M330 402 L306 338" stroke="#1c1c18" stroke-width="9" stroke-linecap="round"/>
+<circle cx="303" cy="328" r="19" fill="#bd3123" stroke="#1c1c18" stroke-width="7"/>
+<circle cx="250" cy="555" r="24" fill="#ffd249" stroke="#1c1c18" stroke-width="8"/>
+<rect x="250" y="400" width="300" height="300" rx="58" fill="#e4ebe8" stroke="#1c1c18" stroke-width="10"/>
+<path d="M276 430 Q300 412 340 410" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+<rect x="282" y="466" width="236" height="124" rx="28" fill="#1c1c18"/>
+<path d="M322 498 L360 528 L322 558 M478 498 L440 528 L478 558" fill="none" stroke="#ffd249" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M345 645 q14 -16 28 0 t28 0 t28 0 t28 0" fill="none" stroke="#1c1c18" stroke-width="9" stroke-linecap="round"/>
+</g></g>
+<path d="M205 400 Q172 440 166 492 M235 720 Q200 700 185 660" fill="none" stroke="#1c1c18" stroke-width="8" stroke-linecap="round"/>
+</g>
+
+<g class="slap-burst"><polygon points="590,360 611,452 662,396 649,471 735,430 676,504 751,508 685,545 770,586 676,586 719,648 649,619 670,712 611,638 590,710 569,638 510,712 531,619 461,648 504,586 410,586 495,545 429,508 504,504 445,430 531,471 518,396 569,452" fill="#bd3123" stroke="#1c1c18" stroke-width="9" stroke-linejoin="round"/><circle cx="590" cy="545" r="70" fill="#f9f4e7"/></g>
+
+<g class="slap-boss">
+<path d="M1040 560 Q1010 380 1170 382 Q1320 386 1300 590 Q1296 680 1262 716 L1066 716 Q1040 660 1040 560Z" fill="#3b2a20" stroke="#1c1c18" stroke-width="10" stroke-linejoin="round"/>
+<circle cx="1238" cy="378" r="54" fill="#3b2a20" stroke="#1c1c18" stroke-width="10"/>
+<path d="M930 1024 L960 810 Q1000 730 1100 708 L1232 708 Q1340 730 1380 810 L1420 1024Z" fill="#bd3123" stroke="#1c1c18" stroke-width="10" stroke-linejoin="round"/>
+<path d="M1100 708 L1166 900 L1232 708Z" fill="#1c1c18"/>
+<path d="M1100 708 L1126 850 L1166 900 M1232 708 L1206 850 L1166 900" fill="none" stroke="#1c1c18" stroke-width="9" stroke-linejoin="round"/>
+<rect x="1112" y="640" width="100" height="84" fill="#e9b48a" stroke="#1c1c18" stroke-width="9"/>
+<path d="M1098 690 Q1162 668 1228 690 L1232 730 Q1166 760 1098 730Z" fill="#1c1c18"/>
+<ellipse cx="1160" cy="545" rx="112" ry="135" fill="#e9b48a" stroke="#1c1c18" stroke-width="10"/>
+<path d="M1050 540 Q1066 404 1180 404 Q1272 408 1274 540 Q1216 452 1136 470 Q1082 484 1050 540Z" fill="#3b2a20" stroke="#1c1c18" stroke-width="9" stroke-linejoin="round"/>
+<circle cx="1272" cy="596" r="13" fill="#ffd249" stroke="#1c1c18" stroke-width="6"/>
+<circle cx="1108" cy="552" r="40" fill="#f9f4e7" fill-opacity=".55" stroke="#1c1c18" stroke-width="9"/>
+<circle cx="1200" cy="552" r="40" fill="#f9f4e7" fill-opacity=".55" stroke="#1c1c18" stroke-width="9"/>
+<path d="M1148 548 H1160 M1240 548 L1266 538" stroke="#1c1c18" stroke-width="9" stroke-linecap="round"/>
+<circle cx="1098" cy="556" r="10" fill="#1c1c18"/><circle cx="1190" cy="556" r="10" fill="#1c1c18"/>
+<path d="M1066 482 L1140 504 M1172 504 L1244 480" stroke="#1c1c18" stroke-width="13" stroke-linecap="round"/>
+<path d="M1150 578 L1138 606 L1156 610" fill="none" stroke="#1c1c18" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="1146" cy="642" rx="33" ry="21" fill="#1c1c18"/>
+<ellipse cx="1146" cy="652" rx="18" ry="9" fill="#bd3123"/>
+<path d="M1098 716 Q1120 830 1300 900" fill="none" stroke="#ffd249" stroke-width="7"/>
+<g transform="rotate(9 1380 860)">
+<rect x="1290" y="740" width="200" height="250" rx="8" fill="#f9f4e7" stroke="#1c1c18" stroke-width="10"/>
+<rect x="1350" y="722" width="80" height="34" rx="6" fill="#1c1c18"/>
+<path d="M1318 950 H1466" stroke="#1c1c18" stroke-width="6"/>
+<rect x="1326" y="892" width="32" height="56" fill="#1c1c18"/><rect x="1374" y="850" width="32" height="98" fill="#bd3123"/><rect x="1422" y="800" width="32" height="148" fill="#ffd249" stroke="#1c1c18" stroke-width="5"/>
+<path d="M1322 860 L1372 818 L1400 834 L1456 776" fill="none" stroke="#1c1c18" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<ellipse cx="1300" cy="912" rx="40" ry="34" fill="#e9b48a" stroke="#1c1c18" stroke-width="9"/>
+</g>
+
+<g class="slap-arm">
+<path d="M1010 800 Q880 700 700 592" fill="none" stroke="#1c1c18" stroke-width="124" stroke-linecap="round"/>
+<path d="M1010 800 Q880 700 700 592" fill="none" stroke="#bd3123" stroke-width="104" stroke-linecap="round"/>
+<path d="M742 556 L690 640" stroke="#1c1c18" stroke-width="10" stroke-linecap="round"/>
+<g fill="none" stroke-linecap="round">
+<path d="M610 545 L548 452 M626 532 L588 424 M648 528 L634 418 M668 538 L678 440 M670 590 L742 520" stroke="#1c1c18" stroke-width="50"/>
+<ellipse cx="640" cy="566" rx="62" ry="66" fill="#e9b48a" stroke="#1c1c18" stroke-width="10"/>
+<path d="M610 545 L548 452 M626 532 L588 424 M648 528 L634 418 M668 538 L678 440 M670 590 L742 520" stroke="#e9b48a" stroke-width="31"/>
+</g>
+</g>
+
+<g class="slap-word"><g transform="rotate(-9 800 930)"><text x="800" y="975" text-anchor="middle" font-family="Impact,Haettenschweiler,'Arial Narrow','Arial Black',sans-serif" font-size="170" font-style="italic" fill="#f9f4e7" stroke="#1c1c18" stroke-width="22" stroke-linejoin="round" paint-order="stroke">SLAP!</text><text x="800" y="975" text-anchor="middle" font-family="Impact,Haettenschweiler,'Arial Narrow','Arial Black',sans-serif" font-size="170" font-style="italic" fill="#bd3123">SLAP!</text></g></g>
+
+<g class="slap-bubble slap-bubble-bot">
+<path d="M70 40 H560 Q600 40 600 80 V210 Q600 250 560 250 H470 L440 335 L400 250 H70 Q30 250 30 210 V80 Q30 40 70 40Z" fill="#f9f4e7" stroke="#1c1c18" stroke-width="9" stroke-linejoin="round"/>
+<g font-family="'IBM Plex Mono','Courier New',monospace" font-weight="700" font-size="33" fill="#1c1c18"><text x="62" y="108">SO I REFACTORED THE AUTH</text><text x="62" y="158">MIDDLEWARE AND MIGRATED</text><text x="62" y="208">THE ASYNC QUEUE TO—</text></g>
+</g>
+<g class="slap-bubble slap-bubble-boss">
+<path d="M740 30 H1460 Q1500 30 1500 70 V262 Q1500 302 1460 302 H1130 L1085 388 L1056 302 H740 Q700 302 700 262 V70 Q700 30 740 30Z" fill="#f9f4e7" stroke="#1c1c18" stroke-width="9" stroke-linejoin="round"/>
+<g font-family="Impact,Haettenschweiler,'Arial Narrow','Arial Black',sans-serif" text-anchor="middle"><text x="1100" y="128" font-size="96" fill="#bd3123">BE A GOOD BOY!</text><text x="1100" y="198" font-size="52" fill="#1c1c18">EXPLAIN IT LIKE I’M FIVE.</text><text x="1100" y="262" font-size="52" fill="#1c1c18">AND BRING GRAPHS.</text></g>
+</g>
+<rect x="6" y="6" width="1524" height="1012" fill="none" stroke="#1c1c18" stroke-width="12"/>
+</svg>

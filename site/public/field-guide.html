@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your First Session Without Code: A Field Guide | goodboy</title>
+<meta name="description" content="Install goodboy and run a first session in six plain steps. No terminal experience needed beyond pasting two lines into Claude Code.">
+<meta name="theme-color" content="#191914"><link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/press.css">
+</head><body class="handbook">
+<a class="skip" href="#main">Skip to guide</a>
+<header class="top"><div class="top-inner"><a class="brand" href="/" aria-label="goodboy home"><span class="mark" aria-hidden="true">G</span> GOOD BOY</a><nav aria-label="Main navigation"><a href="/#pictures">Pictures</a><a href="/#safety">Safety net</a><a href="/field-guide">Field guide</a></nav><a class="kit-link" href="/#install">Install <span aria-hidden="true">↗</span></a></div></header>
+<main id="main" class="paper">
+<div class="hand-title"><p class="flag"><span aria-hidden="true">★</span> FIELD GUIDE</p><h1>Your first session, in six steps.</h1>
+<p class="dek">Written for someone who has never opened a terminal on purpose. You will paste two lines once. After that it’s a conversation.</p></div>
+<div class="inside">
+  <article>
+    <ol class="steps">
+      <li><p class="section-label">BEFORE YOU START</p><h2>Get Claude Code running.</h2>
+        <p>goodboy is an add-on for Claude Code, Anthropic’s AI agent for building software. You need that first. Its quickstart covers installing it and signing in.</p>
+        <a class="source" href="https://code.claude.com/docs/en/quickstart">Open the Claude Code quickstart ↗</a></li>
+      <li><p class="section-label">ONE TIME ONLY</p><h2>Paste two lines.</h2>
+        <p>In Claude Code, paste the first line and press Enter. Then the second. This tells Claude Code where goodboy lives and adds it.</p>
+        <p class="paste">/plugin marketplace add novykh/goodboy
+/plugin install goodboy@novykh</p></li>
+      <li><p class="section-label">THE MAGIC WORDS</p><h2>Tell it who it’s talking to.</h2>
+        <p>Start a conversation and say this, or something like it. From here on the agent’s rules are plain words, no code, no file names.</p>
+        <p class="say">“Be a goodboy. I don’t know code.”</p></li>
+      <li><p class="section-label">YOUR TURN</p><h2>Say what should happen.</h2>
+        <p>Describe one thing your product should do, the way you’d explain it to a new hire. Who does what, and what do they see next? Skip the how.</p>
+        <p class="say">“When someone cancels their subscription, they should keep access until the end of the period they paid for.”</p></li>
+      <li><p class="section-label">THE PICTURE</p><h2>Check the drawing, then say yes or no.</h2>
+        <p>The agent answers with a step-by-step picture of that behavior and the questions it couldn’t answer on its own. What if the payment already failed? Should they get an email?</p>
+        <p>Correct anything that’s off. When the picture matches what you meant, confirm it. That confirmation is saved as an agreed behavior.</p></li>
+      <li><p class="section-label">KEEPING TRACK</p><h2>Ask where things stand.</h2>
+        <p>Three commands cover the rest. Type them into Claude Code exactly as shown.</p>
+        <dl class="check-list">
+          <div><dt>/goodboy:start</dt><dd>Turns plain-words mode on for the session, if you’d rather type a command than say the magic words.</dd></div>
+          <div><dt>/goodboy:status</dt><dd>Lists the behaviors you have agreed so far.</dd></div>
+          <div><dt>/goodboy:dashboard</dt><dd>Opens the same list as a page in your browser.</dd></div>
+        </dl></li>
+    </ol>
+  </article>
+  <aside>
+    <div class="ad-head"><span>WHEN IT SLIPS</span><span aria-hidden="true">✷</span></div>
+    <div class="ad-body">
+      <h2>BAD<br><em>DOG?</em></h2>
+      <p>Agents forget. If yours starts talking about files, functions or errors, you don’t have to decode it.</p>
+      <p>Tell it “plain words, please” or “be a goodboy” again. If it keeps happening, that’s a bug in goodboy and worth reporting.</p>
+      <a class="button" href="https://github.com/novykh/goodboy/issues">Report a slip on GitHub <span aria-hidden="true">↗</span></a>
+      <p><a class="source" href="/#limits">Read what goodboy doesn’t do yet →</a></p>
+    </div>
+  </aside>
+</div>
+<section class="guide" id="good-requests">
+  <p class="section-label">HOUSE STYLE</p>
+  <h2>How to ask so you get what you meant.</h2>
+  <div class="columns">
+    <article><span class="step">NAME THE PERSON</span><h3>Who is doing it?</h3><p>“A customer”, “an admin”, “someone who isn’t signed in”. Different people often need different behavior, and the agent can’t guess which you mean.</p></article>
+    <article><span class="step">NAME THE MOMENT</span><h3>What sets it off?</h3><p>“When they click cancel”, “the day before the trial ends”. A behavior starts somewhere. Say where.</p></article>
+    <article><span class="step">NAME THE RESULT</span><h3>What do they see?</h3><p>“They see a confirmation and get an email.” If you can picture the screen afterwards, describe that. It’s the part you’ll check later.</p></article>
+  </div>
+  <a class="source guide-link" href="/guides/building-blind">Next: can you build what you can’t read? →</a>
+</section>
+</main><footer><div><a class="brand" href="/"><span class="mark" aria-hidden="true">G</span> GOOD BOY</a><a href="#main">Back to the top ↑</a></div></footer></body></html>
