@@ -39,9 +39,10 @@ function logEvent(event, attributes = {}) {
 export function requestMetrics(provider, pageNames) {
   if (!provider) return;
   const meter = provider.getMeter("goodboy");
-  const views = meter.createCounter("goodboy_page_views", { unit: "{view}" });
-  const clicks = meter.createCounter("goodboy_outbound_clicks", { unit: "{click}" });
-  const errors = meter.createCounter("goodboy_request_errors", { unit: "{request}" });
+  // Up-down counters reach Netdata as plain totals; monotonic counters become per-second rates.
+  const views = meter.createUpDownCounter("goodboy_page_views", { unit: "{view}" });
+  const clicks = meter.createUpDownCounter("goodboy_outbound_clicks", { unit: "{click}" });
+  const errors = meter.createUpDownCounter("goodboy_request_errors", { unit: "{request}" });
   const duration = meter.createHistogram("http.server.request.duration", {
     unit: "s",
     advice: {

@@ -55,6 +55,9 @@ test("finished requests export bounded page, source, outbound, error and duratio
   await provider.forceFlush();
   const metrics = exporter.getMetrics().flatMap(batch => batch.scopeMetrics.flatMap(scope => scope.metrics));
   const points = name => metrics.find(metric => metric.descriptor.name === name)?.dataPoints || [];
+  // Netdata charts monotonic sums as per-second rates; non-monotonic sums keep plain counts.
+  for (const name of ["goodboy_page_views", "goodboy_outbound_clicks", "goodboy_request_errors"])
+    assert.equal(metrics.find(metric => metric.descriptor.name === name)?.isMonotonic, false, name);
   assert.deepEqual(
     points("goodboy_page_views").map(({ attributes: { page, source }, value }) => [page, source, value]).sort(),
     [["home", "linkedin", 1], ["home", "other", 1], ["field-guide", "other", 2], ["building-blind", "other", 1]].sort(),
