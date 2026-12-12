@@ -4,7 +4,7 @@
 
 **Name:** goodboy 🐕  
 **Tagline:** Talk to AI agents about behavior, not code  
-**Status:** v0.2.0  
+**Status:** v0.3.0  
 **License:** MIT
 
 ---

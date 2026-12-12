@@ -237,6 +237,69 @@ class TestQuestionGate(GateTestBase):
         self.assertEqual(self.ask('Keep people signed in').returncode, 0)
 
 
+class TestScreenCheck(GateTestBase):
+
+    PLACEHOLDER = '(saying this part more simply below)\n'
+
+    def show(self, delta, index=0, final=True, message_id='m1'):
+        proc = self.run_hook('message-display.py', {
+            'session_id': 's1', 'hook_event_name': 'MessageDisplay',
+            'message_id': message_id, 'index': index, 'final': final,
+            'delta': delta,
+        })
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        out = json.loads(proc.stdout) if proc.stdout.strip() else {}
+        return out.get('displayContent')
+
+    def test_off_means_text_shows_unchanged(self):
+        self.assertIsNone(self.show('I changed `auth.py`.\n'))
+
+    def test_plain_text_shows_unchanged(self):
+        self.activate()
+        self.assertIsNone(self.show('Visitors now see a welcome page.\n'))
+
+    def test_line_with_code_is_hidden_and_the_rest_shows(self):
+        self.activate()
+        shown = self.show(
+            'Visitors now see a welcome page.\n'
+            'It only runs when the Next.js setup asks.\n'
+            'Sign-up is faster.\n'
+        )
+        self.assertEqual(shown, (
+            'Visitors now see a welcome page.\n'
+            + self.PLACEHOLDER
+            + 'Sign-up is faster.\n'
+        ))
+
+    def test_hidden_lines_in_a_row_leave_one_note(self):
+        self.activate()
+        first = self.show('See `auth.py`.\n', index=0, final=False)
+        second = self.show('Then run `npm test`.\nAll good.\n', index=1)
+        self.assertEqual(first, self.PLACEHOLDER)
+        self.assertEqual(second, 'All good.\n')
+
+    def test_program_block_is_hidden_across_batches(self):
+        fence = '`' * 3
+        self.activate()
+        first = self.show(f'Here it is:\n{fence}python\nx = 1\n',
+                          index=0, final=False)
+        second = self.show(f'y = 2\n{fence}\nDone.\n', index=1)
+        self.assertEqual(first, 'Here it is:\n' + self.PLACEHOLDER)
+        self.assertEqual(second, 'Done.\n')
+
+    def test_word_pictures_show_unchanged(self):
+        fence = '`' * 3
+        self.activate()
+        picture = f'{fence}text\nSign up -> Welcome -> Home\n{fence}\n'
+        self.assertIsNone(self.show(picture))
+
+    def test_bad_input_shows_text_unchanged(self):
+        self.activate()
+        proc = self.run_hook('message-display.py', None, raw='not json')
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(proc.stdout.strip(), '')
+
+
 class TestReplyCheck(GateTestBase):
 
     def test_off_means_no_check(self):
@@ -253,6 +316,12 @@ class TestReplyCheck(GateTestBase):
         out = self.stop('I updated the `cancelSubscription()` function.')
         self.assertEqual(out['decision'], 'block')
         self.assertIn('plain', out['reason'].lower())
+
+    def test_reply_correction_reads_calmly_to_the_user(self):
+        self.activate()
+        out = self.stop('I updated the `cancelSubscription()` function.')
+        self.assertTrue(out['reason'].startswith('Saying that again more simply.'))
+        self.assertNotIn('does not read code', out['reason'])
 
     def test_reply_check_cannot_loop_forever(self):
         self.activate()

@@ -6,7 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
 ### Added
+- Screen check (Claude Code `MessageDisplay` hook): while a reply is drawn, lines with code are replaced on screen by "(saying this part more simply below)", and a program code block becomes one such note; the agent and the transcript keep the original text
+- goodboy.xaiku.com website (`site/`)
 - Reply check: every finished reply is inspected for code, file names, commands and raw error text; a slip is sent back to be said again in plain language (at most three times in a row)
 - Question gate: questions put to the user are inspected the same way
 - Behavior check (`skills/behavior-translator/check.py`): runs every agreed scenario and saves the real result to `docs/goodboy/status.json`; `--dashboard` rebuilds the overview page from it
@@ -14,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - "Build and Check" and "Proof Before Praise" sections in the skills
 
 ### Changed
+- The redo request after a slip opens with "Saying that again more simply." instead of "The user does not read code", since the user can see it
 - Saying "goodboy" or "I don't know code", or typing `/goodboy:start`, now creates `.behavior-first-mode`, which is what switches the checks on
 - The file gate now covers what the user reads (behavior files and notes under `docs/goodboy/`) and no longer blocks program files, which are the thing being built
 - Every part of a multi-part edit is inspected; behavior words such as "when" or "should" no longer let code through

@@ -26,7 +26,7 @@
 │                    ACCUMULATION LAYER                        │
 │  .feature files grow with confirmed behaviors               │
 │  .feature specs saved via Write tool                        │
-│  Test execution planned for v0.2 (Cucumber/Behave)          │
+│  Agreed behaviors run with Behave or Cucumber               │
 └─────────────────────────────────────────────────────────────┘
                               ↕
 ┌─────────────────────────────────────────────────────────────┐
@@ -491,11 +491,13 @@ This behavior has been failing since [timestamp]. Want me to fix it?"
 goodboy/                             # Claude Code plugin root
 ├── plugin.json                      # Plugin manifest
 ├── hooks/
-│   ├── hooks.json                   # Hook registration (PreToolUse, PostToolUse, UserPromptSubmit, SessionStart, Stop, SubagentStop, PreCompact)
+│   ├── hooks.json                   # Hook registration (PreToolUse, PostToolUse, UserPromptSubmit, SessionStart, Stop, MessageDisplay, SubagentStop, PreCompact)
 │   ├── run-hook.cmd                 # Cross-platform polyglot wrapper (Windows batch + bash)
 │   ├── session-start                # SessionStart: load being-a-goodboy context, detect .behavior-first-mode
 │   └── scripts/
-│       └── enforce-behavioral.py    # PreToolUse: block code output
+│       ├── enforce-behavioral.py    # PreToolUse: block code in saved behavior files and questions
+│       ├── session-stop.py          # Stop: send back replies with code, re-run the behavior check
+│       └── message-display.py       # MessageDisplay: keep lines with code off the screen
 │
 ├── skills/
 │   ├── being-a-goodboy/

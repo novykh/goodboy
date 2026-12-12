@@ -48,8 +48,8 @@ def reason_to_continue(root: str, session: dict, reply: str) -> str:
     signs = find_code(reply)
     if signs:
         return (
-            'The user does not read code, and your last reply contained '
-            f'{", ".join(signs)}. Say it again in plain language: what '
+            'Saying that again more simply. The last reply had '
+            f'{", ".join(signs)}. Repeat it in plain language: what '
             'people see and experience. No code, no code formatting, no '
             'file names, no commands, no error text.'
         )

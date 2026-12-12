@@ -57,7 +57,9 @@ Agent: [Shows you a visual flow diagram]
 ### 🚫 No Code Zone
 Code is kept out of everything you read, and it is checked, not just requested. Every finished reply is inspected for code, file names, commands and raw error text; a reply that slips is sent back to the agent to be said again in plain language. The same check guards the questions it asks you and the behavior files it saves. Asking "show me the code" does not switch it off.
 
-Limits: the reply check runs when the agent finishes a reply, so a slip can be visible before the redo, and it looks for code rather than every technical word. Claude Code's own screens (action approvals, tool lines) are outside goodboy's reach.
+While a reply is drawn, lines with code are replaced on screen by "(saying this part more simply below)", so the slip doesn't stay in front of you; the plain redo follows.
+
+Limits: the screen check works line by line, so the first attempt can still show with gaps before the redo. The agent and the conversation record keep the original text, and verbose view shows it. The checks look for code rather than every technical word. Claude Code's own screens (action approvals, tool lines) are outside goodboy's reach.
 
 If the agent can't express something behaviorally, that's a signal the behavior itself isn't well-defined yet.
 
@@ -350,22 +352,19 @@ User clicks "Forgot password"
 
 ## Configuration
 
-### Strict Mode (default)
-No code, no technical terms, behavioral language only.
-
-### Hybrid Mode  
-Allow technical details if explicitly requested.  
-Enable with: `> Switch to hybrid mode` during your session.
-
-### Developer Mode
-Show both behavioral AND technical views.  
-Enable with: `> Switch to developer mode` during your session.
+There is one mode: plain language only. It switches on when you say "goodboy" or "I don't know code", or type `/goodboy:start`, and stays on for that project. Asking to see code does not switch it off.
 
 ---
 
 ## Roadmap
 
-### v0.1 (Current)
+### v0.3 (Current)
+- [x] Agreed behaviors run for real (Behave or Cucumber) after every change
+- [x] Reply, question and saved-file checks for code, with slips sent back
+- [x] Screen check that keeps lines with code off the screen
+- [x] goodboy.xaiku.com website
+
+### v0.1
 - [x] Behavioral mapping verification
 - [x] PreToolUse hook enforcement
 - [x] .feature file accumulation
@@ -374,14 +373,11 @@ Enable with: `> Switch to developer mode` during your session.
 - [x] Plugin marketplace distribution
 - [x] Slash commands (/goodboy:start, /goodboy:status, /goodboy:dashboard)
 - [x] Multi-platform support (Claude Code, Cursor, Codex, OpenCode, Gemini CLI)
-- [x] Markdown auto-translate (behavioral translation of docs with code)
+- [x] Markdown auto-translate (behavioral translation of docs with code; removed in v0.3)
 
-### v0.2 (Next)
-- [ ] Automated test execution ([Behave](https://behave.readthedocs.io/), [Cucumber](https://cucumber.io/)) against `.feature` specs
+### Next
 - [ ] Multi-feature reconciliation
 - [ ] Behavioral conflict detection
-
-### v0.3
 - [ ] Team collaboration (multiple stakeholders describing behaviors)
 - [ ] Behavior evolution tracking (git history visualization)
 - [ ] Natural language queries ("show all payment-related behaviors")
@@ -459,10 +455,10 @@ MIT — use this however you want.
 A: Nope. That's the entire point.
 
 **Q: What if I want to see the code sometimes?**  
-A: Enable hybrid mode. Or just ask "show me the technical details" and the agent will explain (still in plain language).
+A: goodboy won't show it. Ask for a walkthrough or a picture instead and the agent will explain it in plain language.
 
 **Q: Can I run the .feature files as tests?**
-A: Not yet — that's on the v0.2 roadmap. For now, the `.feature` files are behavioral specs that document what your system should do. They're Gherkin-compatible, so when test execution lands, they'll work with Behave, Cucumber, or similar frameworks.
+A: Yes, once Behave or Cucumber is set up in the project. After every change, and whenever you run `/goodboy:status`, each agreed behavior is run and reported as working, not working, or not checked yet. Without a runner, every behavior is reported as not checked yet.
 
 **Q: What about complex technical behaviors like "optimize database queries"?**  
 A: The agent will find the user-visible behavior: "search results should return in under 1 second" and work backwards. If there's no user-visible outcome, it's probably not a behavior — it's an implementation detail.
