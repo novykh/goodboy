@@ -12,7 +12,7 @@ Exit code: always 0
 import re
 import sys
 
-from goodboy_common import RULES, activate, mode_active, project_dir, read_input
+from goodboy_common import RULES, activate, ignore_locally, mode_active, project_dir, read_input
 
 ACTIVATION = re.compile(
     r"/goodboy:start\b|\bgoodboy\b|\bbe\s+a\s+good\s+boy\b"
@@ -31,10 +31,13 @@ def main() -> None:
     prompt = hook_input.get('prompt')
     prompt = prompt if isinstance(prompt, str) else ''
 
-    if not mode_active(root):
-        if not ACTIVATION.search(prompt):
-            return
+    if mode_active(root):
+        # /goodboy:start may have written the switch file itself.
+        ignore_locally(root)
+    elif ACTIVATION.search(prompt):
         activate(root)
+    else:
+        return
 
     print(RULES)
     if ASKS_FOR_CODE.search(prompt):

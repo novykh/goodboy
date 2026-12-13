@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import subprocess
 import sys
 import tempfile
 from typing import Any, Dict
@@ -18,7 +19,8 @@ sys.path.insert(0, TRANSLATOR_DIR)
 
 from plain_language import find_code  # noqa: E402,F401
 
-MARKER = '.behavior-first-mode'
+MARKER = '.goodboy-on'
+LEGACY_MARKER = '.behavior-first-mode'
 CHECK_COMMAND = f'python3 "{os.path.join(TRANSLATOR_DIR, "check.py")}"'
 
 RULES = (
@@ -51,12 +53,48 @@ def project_dir(hook_input: Dict[str, Any]) -> str:
 
 
 def mode_active(root: str) -> bool:
-    return os.path.exists(os.path.join(root, MARKER))
+    marker = os.path.join(root, MARKER)
+    legacy = os.path.join(root, LEGACY_MARKER)
+    if not os.path.exists(marker) and os.path.exists(legacy):
+        try:
+            os.rename(legacy, marker)
+        except OSError:
+            return True
+        ignore_locally(root)
+    return os.path.exists(marker)
 
 
 def activate(root: str) -> None:
     try:
         open(os.path.join(root, MARKER), 'a').close()
+    except OSError:
+        return
+    ignore_locally(root)
+
+
+def ignore_locally(root: str) -> None:
+    """List the switch file in the repository's own exclude file, which is never shared."""
+    try:
+        found = subprocess.run(
+            ['git', '-C', root, 'rev-parse', '--git-path', 'info/exclude'],
+            capture_output=True, text=True, timeout=5,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return
+    if found.returncode != 0 or not found.stdout.strip():
+        return
+    exclude = os.path.join(root, found.stdout.strip())
+    try:
+        with open(exclude) as f:
+            text = f.read()
+    except OSError:
+        text = ''
+    if MARKER in (line.strip() for line in text.splitlines()):
+        return
+    try:
+        os.makedirs(os.path.dirname(exclude), exist_ok=True)
+        with open(exclude, 'a') as f:
+            f.write(('' if not text or text.endswith('\n') else '\n') + MARKER + '\n')
     except OSError:
         pass
 

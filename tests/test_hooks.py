@@ -60,7 +60,7 @@ class HookTestBase(unittest.TestCase):
         shutil.rmtree(self.tmpdir, ignore_errors=True)
 
     def activate_mode(self):
-        Path(os.path.join(self.tmpdir, '.behavior-first-mode')).touch()
+        Path(os.path.join(self.tmpdir, '.goodboy-on')).touch()
 
 
 class TestPostToolUseBash(HookTestBase):

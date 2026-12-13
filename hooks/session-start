@@ -4,8 +4,9 @@
 #
 # Two activation paths:
 #   1. The user says the phrase or types /goodboy:start → the UserPromptSubmit
-#      hook creates .behavior-first-mode in the project root
-#   2. .behavior-first-mode already exists → active from the first message
+#      hook creates .goodboy-on in the project root
+#   2. .goodboy-on already exists → active from the first message
+#      (an old .behavior-first-mode is renamed to .goodboy-on)
 
 set -euo pipefail
 
@@ -22,14 +23,19 @@ raw = sys.stdin.read()
 print(json.dumps(raw)[1:-1])
 " <<< "$using_goodboy_content")
 
-# Detect .behavior-first-mode file in the project directory
+# Detect .goodboy-on in the project directory through the hooks' shared check
 # CLAUDE_PROJECT_DIR is set by Claude Code to the user's project root
 project_dir="${CLAUDE_PROJECT_DIR:-$(pwd)}"
 activation_message=""
 check_command="python3 \\\"${PLUGIN_ROOT}/skills/behavior-translator/check.py\\\""
 
-if [ -f "${project_dir}/.behavior-first-mode" ]; then
-    activation_message="\\n\\n<EXTREMELY_IMPORTANT>\\nBEHAVIOR-FIRST MODE ACTIVE (via .behavior-first-mode file).\\nUse the behavior-translator skill for ALL interactions this session.\\nYou MUST express everything in behavioral language. No code, no technical jargon, no file paths.\\nNever say a behavior works unless the behavior check says so. Run it with: ${check_command}\\nRead the behavior-translator skill via the Skill tool for full instructions.\\n</EXTREMELY_IMPORTANT>"
+if python3 -c "
+import sys
+sys.path.insert(0, sys.argv[1])
+from goodboy_common import mode_active
+sys.exit(0 if mode_active(sys.argv[2]) else 1)
+" "${PLUGIN_ROOT}/hooks/scripts" "${project_dir}" 2>/dev/null; then
+    activation_message="\\n\\n<EXTREMELY_IMPORTANT>\\nBEHAVIOR-FIRST MODE ACTIVE (via .goodboy-on file).\\nUse the behavior-translator skill for ALL interactions this session.\\nYou MUST express everything in behavioral language. No code, no technical jargon, no file paths.\\nNever say a behavior works unless the behavior check says so. Run it with: ${check_command}\\nRead the behavior-translator skill via the Skill tool for full instructions.\\n</EXTREMELY_IMPORTANT>"
 fi
 
 session_context="<EXTREMELY_IMPORTANT>\nYou have goodboy.\n\n**Below is the full content of your 'goodboy:being-a-goodboy' skill — your introduction to behavior-first mode. For all other skills, use the 'Skill' tool:**\n\n${using_goodboy_escaped}\n\nThe goodboy behavior check command is: ${check_command} (add --dashboard to also rebuild the overview page). It is the only source of working / not working / not checked.\n\n${activation_message}\n</EXTREMELY_IMPORTANT>"

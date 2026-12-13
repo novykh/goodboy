@@ -358,11 +358,11 @@ def translate_test_result(cucumber_output):
 # Loads behavior-translator context at session start.
 #
 # Activation is primarily via natural language (UserPromptSubmit hook above),
-# but developers can also drop a .behavior-first-mode file in the project root
+# but developers can also drop a .goodboy-on file in the project root
 # to auto-activate for every session (useful when setting up for non-technical teammates).
 
-if [ -f "$CLAUDE_PROJECT_DIR/.behavior-first-mode" ]; then
-  echo "{\"systemMessage\": \"BEHAVIOR-FIRST MODE ACTIVE (via .behavior-first-mode file). Use the behavior-translator skill for ALL interactions this session. Review ${CLAUDE_PLUGIN_ROOT}/skills/behavior-translator/SKILL.md.\"}"
+if [ -f "$CLAUDE_PROJECT_DIR/.goodboy-on" ]; then
+  echo "{\"systemMessage\": \"BEHAVIOR-FIRST MODE ACTIVE (via .goodboy-on file). Use the behavior-translator skill for ALL interactions this session. Review ${CLAUDE_PLUGIN_ROOT}/skills/behavior-translator/SKILL.md.\"}"
 else
   echo "{\"systemMessage\": \"goodboy plugin loaded. Say 'You are a goodboy and I don't know code' to activate behavior-first mode.\"}"
 fi
@@ -370,7 +370,7 @@ fi
 
 > **Two activation paths:**
 > 1. **Natural language (primary):** User says the phrase → `UserPromptSubmit` hook detects it → behavior mode for the session.
-> 2. **File flag (secondary, developer-facing):** `touch .behavior-first-mode` in project root → `SessionStart` hook auto-activates every session. Useful for persistent team setups or CI.
+> 2. **File flag (secondary, developer-facing):** `touch .goodboy-on` in project root → `SessionStart` hook auto-activates every session. Useful for persistent team setups or CI.
 
 **Non-Technical User Detection:**
 ```markdown
@@ -382,7 +382,7 @@ Activate behavior-first mode when the user says ANY of:
 - "Explain this without technical terms"
 - "Show me the behavior"
 
-OR when the `.behavior-first-mode` file exists in the project root.
+OR when the `.goodboy-on` file exists in the project root.
 
 Once activated, maintain behavior-translator for the ENTIRE session.
 ```
@@ -493,7 +493,7 @@ goodboy/                             # Claude Code plugin root
 ├── hooks/
 │   ├── hooks.json                   # Hook registration (PreToolUse, PostToolUse, UserPromptSubmit, SessionStart, Stop, MessageDisplay, SubagentStop, PreCompact)
 │   ├── run-hook.cmd                 # Cross-platform polyglot wrapper (Windows batch + bash)
-│   ├── session-start                # SessionStart: load being-a-goodboy context, detect .behavior-first-mode
+│   ├── session-start                # SessionStart: load being-a-goodboy context, detect .goodboy-on
 │   └── scripts/
 │       ├── enforce-behavioral.py    # PreToolUse: block code in saved behavior files and questions
 │       ├── session-stop.py          # Stop: send back replies with code, re-run the behavior check
@@ -538,7 +538,7 @@ goodboy/                             # Claude Code plugin root
 └── VISION.md
 ```
 
-> **Note:** Users can also place a `.behavior-first-mode` file in their **project root** (not inside the plugin) to auto-activate behavioral mode on every session.
+> **Note:** Users can also place a `.goodboy-on` file in their **project root** (not inside the plugin) to auto-activate behavioral mode on every session.
 
 ---
 

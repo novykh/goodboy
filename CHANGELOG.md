@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Changed
+- The switch file is now called `.goodboy-on`; an existing `.behavior-first-mode` is renamed to it automatically and goodboy stays on
+- In a git repository the switch file is listed in the repository's local exclude file, so it no longer shows up as an untracked change and is never shared
+
 ## [0.3.0] - 2026-12-12
 
 ### Added

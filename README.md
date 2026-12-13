@@ -155,7 +155,7 @@ gemini extensions update goodboy
 
 Say "Be a goodboy" or "I don't know code", or type `/goodboy:start`.
 
-That creates a `.behavior-first-mode` file in the project root, which keeps goodboy and its automatic checks on for this and every later session. To switch goodboy off, a developer deletes that file.
+That creates a `.goodboy-on` file in the project root, which keeps goodboy and its automatic checks on for this and every later session. In a git repository goodboy lists the file in the repository's local exclude file (`.git/info/exclude`), so it never shows up as a change and is not shared with anyone else. To switch goodboy off, a developer deletes that file. An older `.behavior-first-mode` file is renamed to `.goodboy-on` automatically.
 
 ### Team Installation
 

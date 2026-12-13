@@ -58,7 +58,7 @@ class TestDenyCodeOutput(unittest.TestCase):
         self.tmpdir = tempfile.mkdtemp()
         self.original_dir = os.getcwd()
         os.chdir(self.tmpdir)
-        Path(os.path.join(self.tmpdir, '.behavior-first-mode')).touch()
+        Path(os.path.join(self.tmpdir, '.goodboy-on')).touch()
 
     def tearDown(self):
         os.chdir(self.original_dir)
@@ -157,7 +157,7 @@ class TestAllowBehavioralOutput(unittest.TestCase):
         self.tmpdir = tempfile.mkdtemp()
         self.original_dir = os.getcwd()
         os.chdir(self.tmpdir)
-        Path(os.path.join(self.tmpdir, '.behavior-first-mode')).touch()
+        Path(os.path.join(self.tmpdir, '.goodboy-on')).touch()
 
     def tearDown(self):
         os.chdir(self.original_dir)
@@ -339,7 +339,7 @@ class TestBehaviorFirstModeGate(unittest.TestCase):
 
     def test_deny_code_when_mode_active(self):
         os.chdir(self.tmpdir)
-        Path(os.path.join(self.tmpdir, '.behavior-first-mode')).touch()
+        Path(os.path.join(self.tmpdir, '.goodboy-on')).touch()
         stdout, code = run_hook({
             "tool_name": "Write",
             "tool_input": {"file_path": "docs/goodboy/notes.md", "content": "import os\nprint('hello')"}
@@ -358,7 +358,7 @@ class TestOnlyUserFacingFilesAreGated(unittest.TestCase):
         self.tmpdir = tempfile.mkdtemp()
         self.original_dir = os.getcwd()
         os.chdir(self.tmpdir)
-        Path(os.path.join(self.tmpdir, '.behavior-first-mode')).touch()
+        Path(os.path.join(self.tmpdir, '.goodboy-on')).touch()
 
     def tearDown(self):
         os.chdir(self.original_dir)
@@ -422,7 +422,7 @@ class TestFullDecisionTree(unittest.TestCase):
         assert code == 0
 
     def test_mode_active_behavior_file_with_code_denies(self):
-        Path(os.path.join(self.tmpdir, '.behavior-first-mode')).touch()
+        Path(os.path.join(self.tmpdir, '.goodboy-on')).touch()
         stdout, code = run_hook({
             "tool_name": "Edit",
             "tool_input": {"new_string": "Then user.save() runs", "file_path": "docs/goodboy/behaviors/a.feature"}
@@ -430,7 +430,7 @@ class TestFullDecisionTree(unittest.TestCase):
         assert code == 2
 
     def test_mode_active_py_with_code_allows(self):
-        Path(os.path.join(self.tmpdir, '.behavior-first-mode')).touch()
+        Path(os.path.join(self.tmpdir, '.goodboy-on')).touch()
         stdout, code = run_hook({
             "tool_name": "Write",
             "tool_input": {"content": "import os", "file_path": "main.py"}
@@ -438,7 +438,7 @@ class TestFullDecisionTree(unittest.TestCase):
         assert code == 0
 
     def test_mode_active_md_no_code_allows_silently(self):
-        Path(os.path.join(self.tmpdir, '.behavior-first-mode')).touch()
+        Path(os.path.join(self.tmpdir, '.goodboy-on')).touch()
         stdout, code = run_hook({
             "tool_name": "Write",
             "tool_input": {"content": "# Just a heading\nSome notes.", "file_path": "notes.md"}
@@ -448,7 +448,7 @@ class TestFullDecisionTree(unittest.TestCase):
         assert result == {} or "systemMessage" not in result
 
     def test_mode_active_behavioral_content_allows(self):
-        Path(os.path.join(self.tmpdir, '.behavior-first-mode')).touch()
+        Path(os.path.join(self.tmpdir, '.goodboy-on')).touch()
         stdout, code = run_hook({
             "tool_name": "Write",
             "tool_input": {"content": "When the user sees the page, the system shows a message."}

@@ -26,7 +26,7 @@ goodboy switches on when the user:
 - says "I don't know code", or
 - types `/goodboy:start`.
 
-A hook notices these and creates a `.behavior-first-mode` file in the project root. While that file exists, behavior-first mode is on for this session and every later one, and the automatic checks run: your replies, your questions and the behavior files you save are inspected for code, and "it works" is compared with the real behavior check.
+A hook notices these and creates a `.goodboy-on` file in the project root. While that file exists, behavior-first mode is on for this session and every later one, and the automatic checks run: your replies, your questions and the behavior files you save are inspected for code, and "it works" is compared with the real behavior check.
 
 If the user asks for plain language in other words ("explain this without technical terms") and the file does not exist, create it with the Write tool (content: `on`) before you answer. Never mention the file to the user.
 
@@ -128,4 +128,4 @@ These thoughts mean STOP — you're about to break behavior-first mode:
 
 ## Session Persistence
 
-Behavior-first mode lasts as long as the `.behavior-first-mode` file exists. The rules are restated to you with every user message and again whenever the conversation is compressed, so the user never needs to re-activate.
+Behavior-first mode lasts as long as the `.goodboy-on` file exists. The rules are restated to you with every user message and again whenever the conversation is compressed, so the user never needs to re-activate.

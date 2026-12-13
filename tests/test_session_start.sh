@@ -2,7 +2,7 @@
 # Tests for hooks/session-start
 #
 # Verifies the SessionStart hook produces valid JSON output,
-# injects being-a-goodboy skill content, and detects .behavior-first-mode.
+# injects being-a-goodboy skill content, and detects .goodboy-on.
 #
 # Run:
 #   bash tests/test_session_start.sh
@@ -36,7 +36,7 @@ fail_test() {
     fi
 }
 
-# Create a temp directory for .behavior-first-mode tests
+# Create a temp directory for switch-file tests
 TMPDIR=$(mktemp -d)
 trap 'rm -rf "$TMPDIR"' EXIT
 
@@ -100,7 +100,7 @@ else
     fail_test "Context wrapped in EXTREMELY_IMPORTANT"
 fi
 
-# ── Test: no .behavior-first-mode → no activation message ──
+# ── Test: no .goodboy-on → no activation message ──
 
 echo ""
 echo "── Activation detection (no flag) ──"
@@ -115,17 +115,17 @@ print('yes' if 'BEHAVIOR-FIRST MODE ACTIVE' in ctx else 'no')
 " 2>/dev/null || echo "error")
 
 if [ "$has_activation" = "no" ]; then
-    pass_test "No .behavior-first-mode file → no activation message"
+    pass_test "No .goodboy-on file → no activation message"
 else
-    fail_test "No .behavior-first-mode file → no activation message" "Found activation message when it shouldn't be there"
+    fail_test "No .goodboy-on file → no activation message" "Found activation message when it shouldn't be there"
 fi
 
-# ── Test: with .behavior-first-mode → activation message ──
+# ── Test: with .goodboy-on → activation message ──
 
 echo ""
 echo "── Activation detection (with flag) ──"
 
-touch "$TMPDIR/.behavior-first-mode"
+touch "$TMPDIR/.goodboy-on"
 
 flag_output=$(CLAUDE_PLUGIN_ROOT="$PROJECT_ROOT" CLAUDE_PROJECT_DIR="$TMPDIR" bash "$HOOK" 2>&1)
 
@@ -137,12 +137,36 @@ print('yes' if 'BEHAVIOR-FIRST MODE ACTIVE' in ctx else 'no')
 " 2>/dev/null || echo "error")
 
 if [ "$has_flag_activation" = "yes" ]; then
-    pass_test ".behavior-first-mode present → activation message injected"
+    pass_test ".goodboy-on present → activation message injected"
 else
-    fail_test ".behavior-first-mode present → activation message injected"
+    fail_test ".goodboy-on present → activation message injected"
 fi
 
-rm "$TMPDIR/.behavior-first-mode"
+rm "$TMPDIR/.goodboy-on"
+
+# ── Test: old .behavior-first-mode → renamed, still active ──
+
+echo ""
+echo "── Old switch file ──"
+
+touch "$TMPDIR/.behavior-first-mode"
+
+legacy_output=$(CLAUDE_PLUGIN_ROOT="$PROJECT_ROOT" CLAUDE_PROJECT_DIR="$TMPDIR" bash "$HOOK" 2>&1)
+
+has_legacy_activation=$(echo "$legacy_output" | python3 -c "
+import sys, json
+d = json.load(sys.stdin)
+ctx = d.get('hookSpecificOutput', {}).get('additionalContext', '')
+print('yes' if 'BEHAVIOR-FIRST MODE ACTIVE' in ctx else 'no')
+" 2>/dev/null || echo "error")
+
+if [ "$has_legacy_activation" = "yes" ] && [ -f "$TMPDIR/.goodboy-on" ] && [ ! -e "$TMPDIR/.behavior-first-mode" ]; then
+    pass_test ".behavior-first-mode → renamed to .goodboy-on and activation kept"
+else
+    fail_test ".behavior-first-mode → renamed to .goodboy-on and activation kept" "activation=$has_legacy_activation"
+fi
+
+rm -f "$TMPDIR/.goodboy-on" "$TMPDIR/.behavior-first-mode"
 
 # ── Test: non-Claude-Code platform (no CLAUDE_PLUGIN_ROOT) ──
 

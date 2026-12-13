@@ -17,7 +17,8 @@ import time
 import unittest
 
 HOOKS_DIR = os.path.join(os.path.dirname(__file__), '..', 'hooks', 'scripts')
-MARKER = '.behavior-first-mode'
+MARKER = '.goodboy-on'
+LEGACY_MARKER = '.behavior-first-mode'
 
 FEATURE = """\
 Feature: Signup
@@ -122,6 +123,63 @@ class TestActivation(GateTestBase):
         for raw in ('', 'null', '[]', '"text"', '{broken'):
             proc = self.run_hook('user-prompt.py', None, raw=raw)
             self.assertEqual(proc.returncode, 0, (raw, proc.stderr))
+
+
+class TestSwitchFile(GateTestBase):
+
+    def git(self, *args):
+        return subprocess.run(['git', '-C', self.root, *args],
+                              capture_output=True, text=True, check=True).stdout
+
+    def make_repository(self):
+        self.git('init', '-q')
+
+    def exclude_lines(self):
+        path = os.path.join(self.root, self.git('rev-parse', '--git-path', 'info/exclude').strip())
+        with open(path) as f:
+            return [line.strip() for line in f]
+
+    def prompt(self, text):
+        proc = self.run_hook('user-prompt.py', {'prompt': text})
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return proc
+
+    def test_switching_on_leaves_the_repository_clean(self):
+        self.make_repository()
+        self.prompt('/goodboy:start')
+        self.assertTrue(self.is_active())
+        self.assertEqual(self.git('status', '--porcelain'), '')
+        self.assertFalse(os.path.exists(os.path.join(self.root, '.gitignore')))
+
+    def test_ignore_line_is_added_once(self):
+        self.make_repository()
+        self.prompt('/goodboy:start')
+        self.prompt('Add a signup page')
+        self.assertEqual(self.exclude_lines().count(MARKER), 1)
+
+    def test_switch_file_written_by_hand_is_ignored_on_the_next_message(self):
+        self.make_repository()
+        self.activate()
+        self.prompt('Add a signup page')
+        self.assertEqual(self.git('status', '--porcelain'), '')
+
+    def test_old_switch_file_is_renamed_and_goodboy_stays_on(self):
+        self.make_repository()
+        open(os.path.join(self.root, LEGACY_MARKER), 'w').close()
+        proc = self.prompt('Add a signup page')
+        self.assertIn('no code', proc.stdout.lower())
+        self.assertTrue(self.is_active())
+        self.assertFalse(os.path.exists(os.path.join(self.root, LEGACY_MARKER)))
+        self.assertEqual(self.git('status', '--porcelain'), '')
+
+    def test_old_switch_file_keeps_the_other_checks_on(self):
+        open(os.path.join(self.root, LEGACY_MARKER), 'w').close()
+        self.assertIn('decision', self.stop('Run `npm install` now.'))
+        self.assertTrue(self.is_active())
+
+    def test_switching_on_outside_a_repository_still_works(self):
+        self.prompt('/goodboy:start')
+        self.assertTrue(self.is_active())
 
 
 class TestSavedFileGate(GateTestBase):

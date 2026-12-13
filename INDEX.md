@@ -94,7 +94,7 @@ goodboy/
 ├── hooks/                 # Claude Code plugin hooks
 │   ├── hooks.json         # Hook registration (PreToolUse, SessionStart, UserPromptSubmit)
 │   ├── run-hook.cmd       # Cross-platform polyglot wrapper
-│   ├── session-start      # SessionStart: load context, detect .behavior-first-mode
+│   ├── session-start      # SessionStart: load context, detect .goodboy-on
 │   └── scripts/
 │       └── enforce-behavioral.py  # PreToolUse: block code output
 │

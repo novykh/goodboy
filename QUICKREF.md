@@ -253,7 +253,7 @@ QA can read them directly (no code knowledge needed).
 
 ```
 your-project/
-├── .behavior-first-mode          # (Optional) Auto-activate for every session
+├── .goodboy-on          # (Optional) Auto-activate for every session
 ├── docs/
 │   └── behaviors/                # Your behavioral specs
 │       ├── 2026-03-06-signup.feature
