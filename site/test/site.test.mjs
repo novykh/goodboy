@@ -156,6 +156,14 @@ test("counted outbound links redirect to known destinations only", async () => {
   assert.equal((await get("/go/github/extra")).status, 404);
 });
 
+test("the health check answers ok and is never cached", async () => {
+  const health = await get("/health");
+  assert.equal(health.status, 200);
+  assert.equal(health.headers.get("content-type"), "text/plain; charset=utf-8");
+  assert.equal(health.headers.get("cache-control"), "no-store");
+  assert.equal(await health.text(), "ok");
+});
+
 test("source files, settings and anything outside the public folder stay private", async () => {
   for (const path of ["/server.mjs", "/package.json", "/.env", "/Dockerfile", "/test/site.test.mjs",
     "/..%2fserver.mjs", "/assets/../../server.mjs", "/assets/hero.txt", "/missing"])

@@ -117,6 +117,7 @@ export function handler(c, meterProvider) {
         return reply(405, "Method unavailable.", { Allow: "GET, HEAD" });
       const route = url.pathname;
 
+      if (route === "/health") return reply(200, "ok");
       if (route === "/robots.txt") return reply(200, robots);
       if (route === "/sitemap.xml")
         return reply(200, sitemap, { "Content-Type": "application/xml; charset=utf-8" });
